@@ -1,23 +1,26 @@
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/db"
+import { confirmedTotal } from "@/lib/payments"
 import { ClientPaymentPage } from "@/components/forms/client-payment-page"
 
 export default async function InvoicePaymentPage(
   props: { params: Promise<{ slug: string; id: string }> },
 ) {
-  const { slug, id } = await props.params
+  // The invoice id is unguessable, so the link keeps working if the link name is missing or changes.
+  const { id } = await props.params
 
-  const user = await prisma.user.findUnique({ where: { slug } })
-  if (!user) notFound()
-
-  const invoice = await prisma.invoice.findFirst({
-    where: { id, userId: user.id },
+  const invoice = await prisma.invoice.findUnique({
+    where: { id },
     include: {
+      user: true,
+      payments: true,
       items: true,
       client: { select: { name: true, email: true, company: true, phone: true, address: true } },
     },
   })
   if (!invoice) notFound()
+  const user = invoice.user
+  const paid = confirmedTotal(invoice.payments)
 
   const request = await prisma.projectRequest.findFirst({
     where: { invoiceId: id },
@@ -31,7 +34,7 @@ export default async function InvoicePaymentPage(
     address: null,
   }
 
-  const remainingBalance = invoice.total - (invoice.depositAmount || invoice.total * 0.5)
+  const remainingBalance = Math.max(invoice.total - paid, 0)
 
   return (
     <ClientPaymentPage
@@ -51,6 +54,11 @@ export default async function InvoicePaymentPage(
           amount: i.amount,
         })),
         terms: invoice.terms,
+        notes: invoice.notes,
+        tax: invoice.tax,
+        paid,
+        awaitingConfirmation: invoice.payments.some((p) => p.status === "PENDING"),
+        issuedOn: (invoice.issuedDate || invoice.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
       }}
       client={{
         name: clientData.name,

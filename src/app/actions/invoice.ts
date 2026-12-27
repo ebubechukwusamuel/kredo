@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { sendEmail, invoiceEmail, receiptEmail } from "@/lib/email"
+import { confirmedTotal, covers } from "@/lib/payments"
 
 function generateInvoiceNumber() {
   const year = new Date().getFullYear()
@@ -44,6 +45,13 @@ export async function createInvoice(formData: FormData) {
   const taxRate = parseFloat((formData.get("tax") as string) || "0")
   const tax = subtotal * (taxRate / 100)
   const total = subtotal + tax
+
+  const owned = await prisma.client.findFirst({ where: { id: clientId, userId: session.user.id } })
+  if (!owned) throw new Error("Client not found")
+  if (requestId) {
+    const ownedRequest = await prisma.projectRequest.findFirst({ where: { id: requestId, userId: session.user.id } })
+    if (!ownedRequest) throw new Error("Request not found")
+  }
 
   const number = generateInvoiceNumber()
 
@@ -122,8 +130,35 @@ export async function updateInvoiceStatus(
   const session = await auth()
   if (!session?.user) throw new Error("Not authenticated")
 
+  const existing = await prisma.invoice.findFirst({
+    where: { id, userId: session.user.id },
+    include: { payments: true },
+  })
+  if (!existing) throw new Error("Invoice not found")
+
+  if (status === "PAID") {
+    // Record the outstanding balance so the payment history and receipt add up.
+    const balance = existing.total - confirmedTotal(existing.payments)
+    await prisma.payment.deleteMany({ where: { invoiceId: id, status: "PENDING" } })
+    if (balance > 0.01) {
+      const payment = await prisma.payment.create({
+        data: { invoiceId: id, amount: balance, method: "manual", status: "PENDING" },
+      })
+      await confirmPayment(payment.id)
+      return
+    }
+  }
+
   const data: Record<string, unknown> = { status }
-  if (status === "SENT") data.issuedDate = new Date()
+  if (status === "SENT") {
+    data.issuedDate = new Date()
+    data.paidAt = null
+    // Reopening undoes a manual "Mark as Paid"; client payments are kept.
+    await prisma.payment.deleteMany({ where: { invoiceId: id, method: "manual" } })
+    const kept = confirmedTotal(existing.payments.filter((p) => p.method !== "manual"))
+    if (kept > 0) data.status = covers(kept, existing.total) ? "PAID" : "PARTIAL"
+    data.depositPaid = kept > 0
+  }
   if (status === "PAID") data.paidAt = new Date()
 
   await prisma.invoice.updateMany({
@@ -131,7 +166,7 @@ export async function updateInvoiceStatus(
     data,
   })
 
-  if (status === "SENT") {
+  if (status === "SENT" && (data.status === "SENT")) {
     const invoice = await prisma.invoice.findFirst({
       where: { id, userId: session.user.id },
       include: {
@@ -217,13 +252,15 @@ export async function confirmPayment(paymentId: string) {
   const session = await auth()
   if (!session?.user) throw new Error("Not authenticated")
 
-  const payment = await prisma.payment.findUnique({
-    where: { id: paymentId },
+  const payment = await prisma.payment.findFirst({
+    where: { id: paymentId, invoice: { userId: session.user.id } },
     include: {
       invoice: {
         include: {
           client: { select: { name: true, email: true } },
           user: { select: { brandName: true, name: true, brandColor: true, email: true } },
+          payments: true,
+          items: true,
         },
       },
     },
@@ -232,12 +269,15 @@ export async function confirmPayment(paymentId: string) {
   if (payment.status !== "PENDING") throw new Error("Payment already confirmed")
 
   const invoice = payment.invoice
-  const isFullPayment = payment.amount >= invoice.total
+  const paidSoFar = confirmedTotal(invoice.payments) + payment.amount
+  const isFullPayment = covers(paidSoFar, invoice.total)
 
-  await prisma.payment.update({
-    where: { id: paymentId },
+  // Only one request can move a payment out of PENDING.
+  const claimed = await prisma.payment.updateMany({
+    where: { id: paymentId, status: "PENDING" },
     data: { status: "CONFIRMED", confirmedAt: new Date() },
   })
+  if (claimed.count === 0) throw new Error("Payment already confirmed")
 
   await prisma.invoice.update({
     where: { id: invoice.id },
@@ -256,7 +296,7 @@ export async function confirmPayment(paymentId: string) {
   if (req) {
     await prisma.projectRequest.update({
       where: { id: req.id },
-      data: { depositPaid: true, status: "DEPOSIT_PAID" },
+      data: { depositPaid: true, ...(req.status === "DELIVERED" || isFullPayment ? {} : { status: "DEPOSIT_PAID" }) },
     })
   }
 
@@ -264,12 +304,12 @@ export async function confirmPayment(paymentId: string) {
   if (invoice.client?.email) {
     const brandName = invoice.user.brandName || invoice.user.name || "Freelancer"
     const brandColor = invoice.user.brandColor || "#e85d3a"
-    const balanceRemaining = invoice.total - payment.amount
+    const balanceRemaining = Math.max(invoice.total - paidSoFar, 0)
 
     try {
       const { subject, html } = receiptEmail({
         clientName: invoice.client.name,
-        projectName: req?.projectName || "Project",
+        projectName: req?.projectName || invoice.items[0]?.description || `Invoice ${invoice.number}`,
         invoiceNumber: invoice.number,
         amountPaid: `${invoice.currency} ${payment.amount.toFixed(2)}`,
         paymentType: isFullPayment ? "full" : "deposit",

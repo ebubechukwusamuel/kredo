@@ -23,7 +23,7 @@ export function ProposalActions({
             await updateProposalStatus(proposalId, "SENT")
           }}
         >
-          Mark as Sent
+          {clientEmail ? "Send to client" : "Mark as Sent"}
         </Button>
       )}
       {status === "SENT" && (

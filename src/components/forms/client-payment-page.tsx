@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react"
 import { Clock, Copy, Printer, CheckCircle } from "lucide-react"
+import { PrintDocument, PrintInvoiceBody } from "@/components/print-document"
 
 const DEFAULT_TERMS = `1. Payment: 50% deposit is required to begin work. The remaining 50% is due upon delivery.
 2. Timeline: Project delivery timeline begins after deposit confirmation.
@@ -26,6 +27,11 @@ interface ClientPaymentPageProps {
       amount: number
     }>
     terms: string | null
+    notes: string | null
+    tax: number
+    paid: number
+    awaitingConfirmation: boolean
+    issuedOn: string
   }
   client: {
     name: string
@@ -66,11 +72,6 @@ export function ClientPaymentPage({
   const [copied, setCopied] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
   const color = freelancer.brandColor
-  const today = new Date().toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  })
 
   const isFullyPaid = invoice.status === "PAID"
   const showDeposit = !invoice.depositPaid && !isFullyPaid
@@ -83,6 +84,7 @@ export function ClientPaymentPage({
       body: JSON.stringify({ type }),
     })
     if (res.ok) setConfirmed(type)
+    else if (res.status === 409) window.location.reload()
     else alert("Something went wrong. Please try again.")
   }
 
@@ -119,8 +121,8 @@ export function ClientPaymentPage({
           </h1>
           <p className="mt-3 text-white/50">
             {isFinal
-              ? "We&apos;ve notified the freelancer about your final payment. They&apos;ll verify and confirm it once it reflects in their bank account."
-              : "We&apos;ve notified the freelancer about your deposit. They&apos;ll verify and confirm it once it reflects in their bank account. You&apos;ll receive a receipt email when confirmed."}
+              ? "We’ve notified the freelancer about your final payment. They’ll verify and confirm it once it reflects in their bank account."
+              : "We’ve notified the freelancer about your deposit. They’ll verify and confirm it once it reflects in their bank account. You’ll receive a receipt email when confirmed."}
           </p>
         </div>
       </div>
@@ -530,18 +532,31 @@ export function ClientPaymentPage({
             font-size: 18px !important;
           }
         }
-
-        @media print {
-          @page { margin: 0; size: A4; }
-          html, body { background: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-          .print-hide { display: none !important; }
-          .kp-wrap { background: #000 !important; min-height: 100vh !important; padding: 0 !important; }
-          .kp-container { padding: 0 !important; max-width: none !important; }
-          .kp-card { border-radius: 0 !important; border: none !important; box-shadow: none !important; }
-        }
       `}</style>
 
-      <div ref={printRef} className="kp-wrap">
+      <PrintDocument
+        kind="Invoice"
+        reference={invoice.number}
+        date={invoice.issuedOn}
+        color={color}
+        logoUrl={freelancer.logoUrl}
+        from={{ name: freelancer.name, lines: [freelancer.company, freelancer.email, freelancer.phone, freelancer.address] }}
+        to={{ name: client.name, lines: [client.company, client.email, client.phone, client.address] }}
+      >
+        <PrintInvoiceBody
+          items={invoice.items}
+          currency={invoice.currency}
+          subtotal={invoice.amount}
+          tax={invoice.tax}
+          total={invoice.total}
+          paid={invoice.paid}
+          bank={{ name: freelancer.bankName, accountName: freelancer.bankAccountName, accountNumber: freelancer.bankAccountNumber }}
+          notes={invoice.notes}
+          terms={invoice.terms || DEFAULT_TERMS}
+        />
+      </PrintDocument>
+
+      <div ref={printRef} className="kp-wrap no-print">
         <div className="kp-container">
           <div className="print-hide kp-print-btn-wrap">
             <button onClick={handlePrint} className="kp-print-btn">
@@ -565,7 +580,7 @@ export function ClientPaymentPage({
               <div className="kp-header-right">
                 <div className="kp-header-label">Invoice</div>
                 <div className="kp-header-number">{invoice.number}</div>
-                <div className="kp-header-date">{today}</div>
+                <div className="kp-header-date">{invoice.issuedOn}</div>
               </div>
             </div>
 
@@ -682,9 +697,10 @@ export function ClientPaymentPage({
                   <button
                     onClick={() => handlePayment(showFinal ? "final" : "deposit")}
                     className="kp-btn-pay"
+                    disabled={invoice.awaitingConfirmation}
                     style={{ backgroundColor: color }}
                   >
-                    {showFinal ? "I&apos;ve made the final payment" : "I&apos;ve made the deposit"}
+                    {invoice.awaitingConfirmation ? "Waiting for confirmation" : showFinal ? "I’ve made the final payment" : "I’ve made the deposit"}
                   </button>
                 </div>
               </div>

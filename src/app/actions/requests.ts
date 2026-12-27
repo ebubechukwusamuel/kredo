@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { confirmedTotal, covers } from "@/lib/payments"
 import { revalidatePath } from "next/cache"
 import { sendEmail, newRequestEmail, deliveryEmail, finalPaymentReminderEmail, getBaseUrl } from "@/lib/email"
 
@@ -111,7 +112,7 @@ export async function submitDelivery(requestId: string, deliveryLink: string) {
 
   const req = await prisma.projectRequest.findFirst({
     where: { id: requestId, userId: session.user.id },
-    include: { user: true, invoice: true },
+    include: { user: true, invoice: { include: { payments: true } } },
   })
   if (!req) throw new Error("Request not found")
 
@@ -137,15 +138,14 @@ export async function submitDelivery(requestId: string, deliveryLink: string) {
   }
 
   // Send final payment reminder if there's an invoice with remaining balance
-  if (req.invoice && req.invoice.depositPaid && req.invoice.total > (req.invoice.depositAmount || 0)) {
+  if (req.invoice && req.invoice.depositPaid && !covers(confirmedTotal(req.invoice.payments), req.invoice.total)) {
     try {
       const brandName = req.user.brandName || req.user.name || "Freelancer"
       const brandColor = req.user.brandColor || "#e85d3a"
       const slug = req.user.slug || "freelancer"
       const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kredo-gray.vercel.app"
       const paymentLink = `${siteUrl}/${slug}/invoice/${req.invoice.id}`
-      const depositAmount = req.invoice.depositAmount || req.invoice.total * 0.5
-      const remainingBalance = req.invoice.total - depositAmount
+      const remainingBalance = req.invoice.total - confirmedTotal(req.invoice.payments)
 
       const { subject, html } = finalPaymentReminderEmail({
         clientName: req.clientName,

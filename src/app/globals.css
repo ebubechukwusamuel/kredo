@@ -426,11 +426,11 @@ label {
 
 @media print {
   @page {
-    margin: 0;
+    margin: 14mm;
     size: A4;
   }
   html, body {
-    background: #000 !important;
+    background: #fff !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -439,24 +439,25 @@ label {
   .no-print {
     display: none !important;
   }
-  main:has(.print-only) .space-y-6 > :not(.print-only) {
+  /* When a page has a printable document, print only that document. */
+  body:has(.print-only) *:not(.print-only, .print-only *, :has(.print-only)) {
     display: none !important;
   }
-  main:has(.print-only) .p-8 {
-    padding: 0 !important;
-  }
-  main:has(.print-only) .relative {
+  body *:has(.print-only) {
+    display: block !important;
+    position: static !important;
     background: none !important;
-  }
-  main {
-    padding: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
     margin: 0 !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
+    padding: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
   .print-only {
     display: block !important;
-    -webkit-print-color-adjust: exact;
-    print-color-adjust: exact;
   }
 }

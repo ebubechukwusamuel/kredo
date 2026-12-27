@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button"
 import { ProposalActions } from "@/components/forms/proposal-actions"
 import { ArrowLeft, Calendar, DollarSign, FileText } from "lucide-react"
 import { PrintPdfButton } from "@/components/print-pdf-button"
+import { PrintDocument, PrintSection } from "@/components/print-document"
+import { formatMoney } from "@/lib/money"
 
 const statusLabels: Record<string, string> = {
   DRAFT: "Draft",
@@ -34,10 +36,12 @@ export default async function ProposalDetailPage(
 
   const proposal = await prisma.proposal.findFirst({
     where: { id, userId: session.user.id },
-    include: { client: { select: { id: true, name: true, email: true, company: true } } },
+    include: { client: true, user: true },
   })
 
   if (!proposal) notFound()
+  const owner = proposal.user
+  const brandName = owner.brandName || owner.name || "Freelancer"
 
   return (
     <div className="page-shell page-stack max-w-5xl">
@@ -83,7 +87,7 @@ export default async function ProposalDetailPage(
           </p>
           <p className="mt-2 text-2xl font-bold text-white">
             {proposal.amount
-              ? `$${proposal.amount.toFixed(2)}`
+              ? formatMoney(proposal.amount, owner.currency)
               : "Not specified"}
           </p>
         </div>
@@ -126,6 +130,24 @@ export default async function ProposalDetailPage(
         />
         <PrintPdfButton />
       </div>
+
+      <PrintDocument
+        kind="Proposal"
+        reference={proposal.title}
+        date={proposal.createdAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
+        color={owner.brandColor || "#e85d3a"}
+        logoUrl={owner.logoUrl}
+        from={{ name: brandName, lines: [owner.company, owner.email, owner.phone, owner.address] }}
+        to={{ name: proposal.client.name, lines: [proposal.client.company, proposal.client.email, proposal.client.phone] }}
+      >
+        <PrintSection title="Proposal" text={proposal.content} />
+        {proposal.amount ? (
+          <div style={{ marginTop: 26, paddingTop: 10, borderTop: "2px solid #111", display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 700 }}>
+            <span>Total investment</span>
+            <span>{formatMoney(proposal.amount, owner.currency)}</span>
+          </div>
+        ) : null}
+      </PrintDocument>
     </div>
   )
 }

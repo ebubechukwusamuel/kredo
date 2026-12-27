@@ -66,6 +66,10 @@ export async function sendEmail({ to, subject, html, fromName, replyTo }: EmailO
   console.log(`[EMAIL RESEND] To: ${to} | Subject: ${subject} | Id: ${result.data?.id}`)
 }
 
+function esc(value: string) {
+  return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
+}
+
 function brandStyles(color: string) {
   return `
     <style>
@@ -105,19 +109,19 @@ export function invoiceEmail({
         <body>
           <div class="wrapper">
             <div class="card">
-              <h1>Invoice from ${brandName}</h1>
-              <p>Hi ${clientName},</p>
-              <p>You've received an invoice for <strong>${invoiceTotal}</strong>.</p>
-              <p>A <strong>50% deposit of ${depositAmount}</strong> is required to get started.</p>
+              <h1>Invoice from ${esc(brandName ?? "")}</h1>
+              <p>Hi ${esc(clientName ?? "")},</p>
+              <p>You've received an invoice for <strong>${esc(invoiceTotal ?? "")}</strong>.</p>
+              <p>A <strong>50% deposit of ${esc(depositAmount ?? "")}</strong> is required to get started.</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${paymentLink}" class="btn">View Invoice & Pay Deposit</a>
+                <a href="${esc(paymentLink ?? "")}" class="btn">View Invoice & Pay Deposit</a>
               </div>
               <p style="font-size:12px;color:#8a8278">
-                Invoice #${invoiceNumber} &middot; Total: ${invoiceTotal}
+                Invoice #${esc(invoiceNumber ?? "")} &middot; Total: ${esc(invoiceTotal ?? "")}
               </p>
             </div>
             <div class="footer">
-              Powered by Kredo &middot; ${brandName}
+              Powered by Kredo &middot; ${esc(brandName ?? "")}
             </div>
           </div>
         </body>
@@ -146,11 +150,11 @@ export function depositConfirmedEmail({
           <div class="wrapper">
             <div class="card">
               <h1>Project in progress</h1>
-              <p>Hi ${clientName},</p>
-              <p>Your deposit has been confirmed. <strong>${brandName}</strong> is now working on <strong>${projectName}</strong>.</p>
+              <p>Hi ${esc(clientName ?? "")},</p>
+              <p>Your deposit has been confirmed. <strong>${esc(brandName ?? "")}</strong> is now working on <strong>${esc(projectName ?? "")}</strong>.</p>
               <p>You'll receive an update when your project is ready.</p>
             </div>
-            <div class="footer">Powered by Kredo &middot; ${brandName}</div>
+            <div class="footer">Powered by Kredo &middot; ${esc(brandName ?? "")}</div>
           </div>
         </body>
       </html>
@@ -180,13 +184,13 @@ export function deliveryEmail({
           <div class="wrapper">
             <div class="card">
               <h1>Your project is ready</h1>
-              <p>Hi ${clientName},</p>
-              <p>Your project <strong>${projectName}</strong> is complete. Click below to view it.</p>
+              <p>Hi ${esc(clientName ?? "")},</p>
+              <p>Your project <strong>${esc(projectName ?? "")}</strong> is complete. Click below to view it.</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${deliveryLink}" class="btn">View Your Project</a>
+                <a href="${esc(deliveryLink ?? "")}" class="btn">View Your Project</a>
               </div>
             </div>
-            <div class="footer">Powered by Kredo &middot; ${brandName}</div>
+            <div class="footer">Powered by Kredo &middot; ${esc(brandName ?? "")}</div>
           </div>
         </body>
       </html>
@@ -220,15 +224,15 @@ export function finalPaymentReminderEmail({
           <div class="wrapper">
             <div class="card">
               <h1>Your project is delivered! 🎉</h1>
-              <p>Hi ${clientName},</p>
-              <p>Your project <strong>${projectName}</strong> has been delivered and is ready for you.</p>
-              <p>To complete payment, please settle the remaining balance of <strong>${remainingBalance}</strong> (Invoice #${invoiceNumber}).</p>
+              <p>Hi ${esc(clientName ?? "")},</p>
+              <p>Your project <strong>${esc(projectName ?? "")}</strong> has been delivered and is ready for you.</p>
+              <p>To complete payment, please settle the remaining balance of <strong>${esc(remainingBalance ?? "")}</strong> (Invoice #${esc(invoiceNumber ?? "")}).</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${paymentLink}" class="btn">Pay Remaining Balance</a>
+                <a href="${esc(paymentLink ?? "")}" class="btn">Pay Remaining Balance</a>
               </div>
               <p style="font-size:12px;color:#8a8278">Once the final payment is confirmed, you'll receive a receipt.</p>
             </div>
-            <div class="footer">Powered by Kredo &middot; ${brandName}</div>
+            <div class="footer">Powered by Kredo &middot; ${esc(brandName ?? "")}</div>
           </div>
         </body>
       </html>
@@ -256,10 +260,10 @@ export function newRequestEmail({
           <div class="wrapper">
             <div class="card">
               <h1>New project request</h1>
-              <p>Hi ${freelancerName},</p>
-              <p><strong>${clientName}</strong> has submitted a project request for <strong>${projectName}</strong>.</p>
+              <p>Hi ${esc(freelancerName ?? "")},</p>
+              <p><strong>${esc(clientName ?? "")}</strong> has submitted a project request for <strong>${esc(projectName ?? "")}</strong>.</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${requestLink}" class="btn" style="background:#e85d3a">View Request</a>
+                <a href="${esc(requestLink ?? "")}" class="btn" style="background:#e85d3a">View Request</a>
               </div>
             </div>
             <div class="footer">Powered by Kredo</div>
@@ -294,11 +298,11 @@ export function paymentPendingNotificationEmail({
           <div class="wrapper">
             <div class="card">
               <h1>Payment claimed by client</h1>
-              <p>Hi ${brandName},</p>
-              <p><strong>${clientName}</strong> has indicated they've made a deposit of <strong>${depositAmount}</strong> for <strong>${projectName}</strong> (Invoice #${invoiceNumber}).</p>
+              <p>Hi ${esc(brandName ?? "")},</p>
+              <p><strong>${esc(clientName ?? "")}</strong> has indicated they've made a deposit of <strong>${esc(depositAmount ?? "")}</strong> for <strong>${esc(projectName ?? "")}</strong> (Invoice #${esc(invoiceNumber ?? "")}).</p>
               <p>Please check your bank account to verify the deposit, then confirm the payment.</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${invoiceLink}" class="btn" style="background:#e85d3a">View Invoice & Confirm</a>
+                <a href="${esc(invoiceLink ?? "")}" class="btn" style="background:#e85d3a">View Invoice & Confirm</a>
               </div>
               <p style="font-size:12px;color:#8a8278">The payment will only be marked as received after you confirm it.</p>
             </div>
@@ -343,35 +347,20 @@ export function receiptEmail({
           <div class="wrapper">
             <div class="card">
               <div style="text-align:center;margin-bottom:24px">
-                <div style="width:56px;height:56px;border-radius:50%;background:${brandColor}20;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="${brandColor}" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                </div>
                 <h1 style="font-size:20px;margin:0 0 4px;color:#1a1a1a">Payment Receipt</h1>
-                <p style="font-size:13px;color:#8a8278;margin:0">Invoice #${invoiceNumber}</p>
+                <p style="font-size:13px;color:#8a8278;margin:0">Invoice #${esc(invoiceNumber)}</p>
               </div>
 
               <div style="background:#f8f6f3;border-radius:8px;padding:20px;margin-bottom:20px">
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-                  <span style="font-size:13px;color:#666">Project</span>
-                  <span style="font-size:13px;font-weight:600;color:#1a1a1a">${projectName}</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-                  <span style="font-size:13px;color:#666">Client</span>
-                  <span style="font-size:13px;font-weight:600;color:#1a1a1a">${clientName}</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;margin-bottom:8px">
-                  <span style="font-size:13px;color:#666">Date confirmed</span>
-                  <span style="font-size:13px;font-weight:600;color:#1a1a1a">${confirmationDate}</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;padding-top:12px;border-top:1px solid #e8e4df">
-                  <span style="font-size:13px;color:#666">Amount received</span>
-                  <span style="font-size:18px;font-weight:700;color:${brandColor}">${amountPaid}</span>
-                </div>
+                <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
+                  <tr><td style="padding:0 0 8px;font-size:13px;color:#666">Project</td><td style="padding:0 0 8px;text-align:right;font-size:13px;font-weight:600;color:#1a1a1a">${esc(projectName)}</td></tr>
+                  <tr><td style="padding:0 0 8px;font-size:13px;color:#666">Client</td><td style="padding:0 0 8px;text-align:right;font-size:13px;font-weight:600;color:#1a1a1a">${esc(clientName)}</td></tr>
+                  <tr><td style="padding:0 0 8px;font-size:13px;color:#666">Date confirmed</td><td style="padding:0 0 8px;text-align:right;font-size:13px;font-weight:600;color:#1a1a1a">${esc(confirmationDate)}</td></tr>
+                  <tr><td style="padding:12px 0 0;border-top:1px solid #e8e4df;font-size:13px;color:#666">Amount received</td><td style="padding:12px 0 0;border-top:1px solid #e8e4df;text-align:right;font-size:18px;font-weight:700;color:${brandColor}">${esc(amountPaid)}</td></tr>
+                </table>
               </div>
 
               <div style="background:${isFull ? brandColor + "10" : "#fff8e5"};border-radius:8px;padding:16px;margin-bottom:20px;border-left:3px solid ${isFull ? brandColor : "#f0ad4e"}">
-                <div style="display:flex;align-items:flex-start;gap:10px">
-                  <span style="font-size:16px">${isFull ? "✅" : "⏳"}</span>
                   <div>
                     <p style="font-size:13px;font-weight:600;color:#1a1a1a;margin:0 0 2px">
                       ${isFull ? "Full payment received" : "Deposit received"}
@@ -379,16 +368,15 @@ export function receiptEmail({
                     <p style="font-size:12px;color:#666;margin:0">
                       ${isFull
                         ? "Thank you! The invoice has been fully settled. No balance remaining."
-                        : `A deposit of ${amountPaid} has been received. The remaining balance of ${balanceRemaining} is due upon delivery.`
+                        : `A deposit of ${esc(amountPaid ?? "")} has been received. The remaining balance of ${esc(balanceRemaining ?? "")} is due upon delivery.`
                       }
                     </p>
                   </div>
-                </div>
               </div>
 
               <p style="font-size:12px;color:#8a8278;text-align:center;margin:0">Thank you for your business!</p>
             </div>
-            <div class="footer">Powered by Kredo &middot; ${brandName}</div>
+            <div class="footer">Powered by Kredo &middot; ${esc(brandName ?? "")}</div>
           </div>
         </body>
       </html>
@@ -398,4 +386,35 @@ export function receiptEmail({
 
 export function getBaseUrl() {
   return BASE_URL
+}
+
+export function proposalEmail({ clientName, title, content, amount, brandName, brandColor }: {
+  clientName: string
+  title: string
+  content: string
+  amount?: string
+  brandColor: string
+  brandName: string
+}) {
+  return {
+    subject: `Proposal: ${title}`,
+    html: `
+      <html>
+        <head>${brandStyles(brandColor)}</head>
+        <body>
+          <div class="wrapper">
+            <div class="card">
+              <h1>${esc(title)}</h1>
+              <p>Hi ${esc(clientName)},</p>
+              <p><strong>${esc(brandName)}</strong> has sent you a proposal.</p>
+              <p style="white-space:pre-wrap">${esc(content)}</p>
+              ${amount ? `<p>Amount: <strong>${esc(amount)}</strong></p>` : ""}
+              <p>Reply to this email to accept it or ask questions.</p>
+            </div>
+            <div class="footer">Powered by Kredo &middot; ${esc(brandName)}</div>
+          </div>
+        </body>
+      </html>
+    `,
+  }
 }

@@ -21,7 +21,7 @@ export function InvoiceActions({
           Mark as Sent
         </Button>
       )}
-      {status === "SENT" && (
+      {(status === "SENT" || status === "PARTIAL" || status === "OVERDUE") && (
         <>
           <Button
             onClick={async () => {
@@ -31,18 +31,20 @@ export function InvoiceActions({
           >
             Mark as Paid
           </Button>
-          <Button
-            variant="outline"
-            onClick={async () => {
-              await updateInvoiceStatus(invoiceId, "OVERDUE")
-            }}
-            className="text-red-600"
-          >
-            Mark Overdue
-          </Button>
+          {status === "SENT" && (
+            <Button
+              variant="outline"
+              onClick={async () => {
+                await updateInvoiceStatus(invoiceId, "OVERDUE")
+              }}
+              className="text-red-600"
+            >
+              Mark Overdue
+            </Button>
+          )}
         </>
       )}
-      {status !== "DRAFT" && status !== "SENT" && (
+      {(status === "PAID" || status === "CANCELLED") && (
         <Button
           variant="outline"
           onClick={async () => {

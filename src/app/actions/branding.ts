@@ -25,7 +25,7 @@ export async function updateBranding(formData: FormData) {
 
   await prisma.user.update({
     where: { id: session.user.id },
-    data: { brandName, brandColor, logoUrl, slug, bankName, bankAccountName, bankAccountNumber },
+    data: { brandName, brandColor, logoUrl, slug: slug || null, bankName, bankAccountName, bankAccountNumber },
   })
 
   revalidatePath("/settings")

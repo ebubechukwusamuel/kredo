@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { sendEmail, proposalEmail } from "@/lib/email"
+import { formatMoney } from "@/lib/money"
 
 export async function createProposal(formData: FormData) {
   const session = await auth()
@@ -15,6 +17,9 @@ export async function createProposal(formData: FormData) {
   const amount = formData.get("amount") as string
 
   if (!clientId || !title) throw new Error("Client and title are required")
+
+  const owned = await prisma.client.findFirst({ where: { id: clientId, userId: session.user.id } })
+  if (!owned) throw new Error("Client not found")
 
   await prisma.proposal.create({
     data: {
@@ -37,6 +42,27 @@ export async function updateProposalStatus(
 ) {
   const session = await auth()
   if (!session?.user) throw new Error("Not authenticated")
+
+  if (status === "SENT") {
+    const proposal = await prisma.proposal.findFirst({
+      where: { id, userId: session.user.id },
+      include: { client: true, user: true },
+    })
+    if (!proposal) throw new Error("Proposal not found")
+    // Only a first send emails the client; reopening does not.
+    if (proposal.status === "DRAFT" && proposal.client.email) {
+      const brandName = proposal.user.brandName || proposal.user.name || "Freelancer"
+      const { subject, html } = proposalEmail({
+        clientName: proposal.client.name,
+        title: proposal.title,
+        content: proposal.content || "",
+        amount: proposal.amount ? formatMoney(proposal.amount, proposal.user.currency) : undefined,
+        brandName,
+        brandColor: proposal.user.brandColor || "#e85d3a",
+      })
+      await sendEmail({ to: proposal.client.email, subject, html, fromName: brandName, replyTo: proposal.user.email })
+    }
+  }
 
   await prisma.proposal.updateMany({
     where: { id, userId: session.user.id },

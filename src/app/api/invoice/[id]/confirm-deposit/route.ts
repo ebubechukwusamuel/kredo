@@ -1,31 +1,43 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
+import { confirmedTotal } from "@/lib/payments"
 import { sendEmail, paymentPendingNotificationEmail, getBaseUrl } from "@/lib/email"
 
 export async function POST(
-  req: Request,
+  _req: Request,
   props: { params: Promise<{ id: string }> },
 ) {
   try {
     const { id } = await props.params
-    const body = await req.json().catch(() => ({}))
-    const type: "deposit" | "final" = body.type === "final" ? "final" : "deposit"
-
     const invoice = await prisma.invoice.findUnique({
       where: { id },
       include: {
         user: true,
         client: { select: { name: true, email: true } },
+        payments: true,
       },
     })
     if (!invoice) {
       return NextResponse.json({ error: "Invoice not found" }, { status: 404 })
     }
 
-    const depositAmount = invoice.depositAmount || invoice.total * 0.5
-    const remainingBalance = invoice.total - depositAmount
+    if (invoice.status === "PAID" || invoice.status === "CANCELLED") {
+      return NextResponse.json({ error: "This invoice is closed" }, { status: 409 })
+    }
+    // One open claim at a time, so repeat clicks cannot flood the freelancer.
+    if (invoice.payments.some((p) => p.status === "PENDING")) {
+      return NextResponse.json({ success: true, message: "Already waiting for confirmation." })
+    }
 
-    const amount = type === "final" ? remainingBalance : depositAmount
+    const paid = confirmedTotal(invoice.payments)
+    const type: "deposit" | "final" = paid > 0 ? "final" : "deposit"
+    const amount = type === "final"
+      ? invoice.total - paid
+      : invoice.depositAmount || invoice.total * 0.5
+    if (amount <= 0.01) {
+      return NextResponse.json({ error: "Nothing left to pay" }, { status: 409 })
+    }
+
     const notes = type === "final"
       ? "Final payment — pending verification"
       : "Client deposit — pending verification"
