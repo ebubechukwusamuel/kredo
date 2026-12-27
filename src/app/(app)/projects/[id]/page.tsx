@@ -2,6 +2,8 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
+import { userCurrency } from "@/lib/currency"
 import { Button } from "@/components/ui/button"
 import { ProjectDetailActions } from "@/components/forms/project-detail-actions"
 import { ArrowLeft, Briefcase, Calendar, Clock, DollarSign } from "lucide-react"
@@ -26,6 +28,7 @@ export default async function ProjectDetailPage(
   const { id } = await props.params
   const session = await auth()
   if (!session?.user) redirect("/login")
+  const currency = await userCurrency(session.user.id!)
 
   const project = await prisma.project.findFirst({
     where: { id, userId: session.user.id },
@@ -96,7 +99,7 @@ export default async function ProjectDetailPage(
           </p>
           <p className="mt-2 text-xl font-bold text-white">
             {project.budget
-              ? `$${project.budget.toFixed(2)}`
+              ? formatMoney(project.budget, currency)
               : "Not set"}
           </p>
         </div>
@@ -106,7 +109,7 @@ export default async function ProjectDetailPage(
             Rate
           </p>
           <p className="mt-2 text-xl font-bold text-white">
-            {project.rate ? `$${project.rate.toFixed(2)}/hr` : "Not set"}
+            {project.rate ? `${formatMoney(project.rate, currency)}/hr` : "Not set"}
           </p>
         </div>
         <div className="metric-card">

@@ -2,6 +2,7 @@
 
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
 import { confirmedTotal, covers } from "@/lib/payments"
 import { revalidatePath } from "next/cache"
 import { sendEmail, newRequestEmail, deliveryEmail, finalPaymentReminderEmail, getBaseUrl } from "@/lib/email"
@@ -150,7 +151,7 @@ export async function submitDelivery(requestId: string, deliveryLink: string) {
       const { subject, html } = finalPaymentReminderEmail({
         clientName: req.clientName,
         projectName: req.projectName,
-        remainingBalance: `${req.invoice.currency} ${remainingBalance.toFixed(2)}`,
+        remainingBalance: formatMoney(remainingBalance, req.invoice.currency),
         invoiceNumber: req.invoice.number,
         paymentLink,
         brandColor,

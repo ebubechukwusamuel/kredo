@@ -1,11 +1,17 @@
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { prisma } from "@/lib/db"
+import { toSlug } from "@/lib/slug"
 import { PublicIntakeForm } from "@/components/forms/public-intake-form"
 
 export default async function PublicPage(props: { params: Promise<{ slug: string }> }) {
   const { slug } = await props.params
   const user = await prisma.user.findUnique({ where: { slug } })
-  if (!user) notFound()
+  if (!user) {
+    // Forgive capitals and stray spaces picked up while copying or typing a link
+    const cleaned = toSlug(decodeURIComponent(slug))
+    if (cleaned && cleaned !== slug) redirect(`/${cleaned}`)
+    notFound()
+  }
 
   const brandColor = user.brandColor || "#e85d3a"
 

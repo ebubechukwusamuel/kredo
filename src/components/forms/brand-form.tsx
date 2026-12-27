@@ -19,6 +19,7 @@ export function BrandForm({
 }) {
   const [logoPreview, setLogoPreview] = useState(user.logoUrl || "")
   const [uploading, setUploading] = useState(false)
+  const [copied, setCopied] = useState(false)
   const [logoUrl, setLogoUrl] = useState(user.logoUrl || "")
   const fileRef = useRef<HTMLInputElement>(null)
   const [state, formAction, pending] = useActionState(
@@ -53,21 +54,40 @@ export function BrandForm({
         <p className="text-sm text-muted-foreground">
           Share this link with potential clients so they can send you project details.
         </p>
-        <div className="rounded-lg border border-border bg-background px-4 py-3 font-mono text-sm">
-          {previewSlug}
-        </div>
+        {user.slug ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3">
+            <a href={`/${user.slug}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 break-all font-mono text-sm underline underline-offset-4">
+              {previewSlug}
+            </a>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={async () => {
+                await navigator.clipboard.writeText(`https://${previewSlug}`)
+                setCopied(true)
+                setTimeout(() => setCopied(false), 2000)
+              }}
+            >
+              {copied ? "Copied" : "Copy link"}
+            </Button>
+          </div>
+        ) : (
+          <div className="rounded-lg border border-border bg-background px-4 py-3 text-sm text-muted-foreground">
+            Choose a link name below and save to get your link.
+          </div>
+        )}
         <div className="space-y-2">
           <label htmlFor="slug" className="text-sm font-medium">
             Custom link name
           </label>
           <div className="flex items-center gap-1 rounded-lg border border-input bg-background px-3 text-sm text-muted-foreground">
-            <span>kredo-gray.vercel.app/</span>
+            <span className="shrink-0">kredo-gray.vercel.app/</span>
             <input
               id="slug"
               name="slug"
               defaultValue={user.slug ?? ""}
               placeholder="your-name"
-              className="flex h-9 flex-1 bg-transparent outline-none"
+              className="flex h-9 min-w-0 flex-1 bg-transparent outline-none"
             />
           </div>
         </div>
@@ -127,7 +147,7 @@ export function BrandForm({
             )}
           </div>
           <p className="text-xs text-muted-foreground">
-            Paste a URL or upload an image (PNG, JPEG, SVG &mdash; max 2MB)
+            Paste a URL or upload an image (PNG, JPEG or SVG, max 2MB)
           </p>
         </div>
         <div className="space-y-2">

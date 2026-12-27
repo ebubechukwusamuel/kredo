@@ -2,6 +2,8 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
+import { userCurrency } from "@/lib/currency"
 import { Plus, Briefcase, ArrowRight, Calendar } from "lucide-react"
 
 const statusConfig: Record<string, { label: string; className: string }> = {
@@ -23,18 +25,10 @@ const statusConfig: Record<string, { label: string; className: string }> = {
   },
 }
 
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
-}
-
 export default async function ProjectsPage() {
   const session = await auth()
   if (!session?.user) redirect("/login")
+  const currency = await userCurrency(session.user.id!)
 
   const projects = await prisma.project.findMany({
     where: { userId: session.user.id },
@@ -78,7 +72,7 @@ export default async function ProjectsPage() {
 
       {/* Stats strip */}
       {projects.length > 0 && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           {[
             { label: "Total Projects", value: projects.length, color: "text-white" },
             { label: "Active", value: activeCount, color: "text-emerald-400" },
@@ -140,7 +134,7 @@ export default async function ProjectsPage() {
                   <p className="mt-0.5 text-xs text-white/40">{p.client.name}</p>
                   {p.budget && (
                     <p className="mt-2 text-lg font-bold text-white/80">
-                      {formatCurrency(p.budget)}
+                      {formatMoney(p.budget, currency)}
                     </p>
                   )}
                 </div>

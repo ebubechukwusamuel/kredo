@@ -45,7 +45,7 @@ export function ProjectForm({
           <option value="">Select a client</option>
           {clients.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}{c.company ? ` — ${c.company}` : ""}
+              {c.name}{c.company ? `, ${c.company}` : ""}
             </option>
           ))}
         </select>
@@ -83,7 +83,7 @@ export function ProjectForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <label htmlFor="budget" className="text-sm font-medium">
-            Budget ($)
+            Budget
           </label>
           <input
             id="budget"
@@ -98,7 +98,7 @@ export function ProjectForm({
         </div>
         <div className="space-y-2">
           <label htmlFor="rate" className="text-sm font-medium">
-            Hourly Rate ($)
+            Hourly Rate
           </label>
           <input
             id="rate"

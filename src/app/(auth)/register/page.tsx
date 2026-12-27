@@ -139,7 +139,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-gradient-to-b from-white to-white/80 px-5 text-sm font-medium text-black transition-all hover:bg-white disabled:opacity-50 mt-4 shadow-md"
+            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-gradient-to-br from-[#EF4444] to-[#F97316] px-5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50 mt-4 shadow-md"
           >
             {loading ? "Creating account..." : "Create account"}
           </button>

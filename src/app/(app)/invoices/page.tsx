@@ -2,6 +2,8 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney, formatTotals } from "@/lib/money"
+import { userCurrency } from "@/lib/currency"
 import { Plus, Receipt, ArrowRight, DollarSign, TrendingUp, Clock } from "lucide-react"
 
 const statusConfig: Record<string, { label: string; dot: string; className: string }> = {
@@ -14,18 +16,10 @@ const statusConfig: Record<string, { label: string; dot: string; className: stri
   CANCELLED: { label: "Cancelled", dot: "bg-white/20",       className: "bg-white/5 text-white/30 border border-white/10" },
 }
 
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount)
-}
-
 export default async function InvoicesPage() {
   const session = await auth()
   if (!session?.user) redirect("/login")
+  const currency = await userCurrency(session.user.id!)
 
   const [invoices, paidTotal, pendingTotal] = await Promise.all([
     prisma.invoice.findMany({
@@ -33,11 +27,13 @@ export default async function InvoicesPage() {
       orderBy: { createdAt: "desc" },
       include: { client: { select: { name: true } } },
     }),
-    prisma.invoice.aggregate({
+    prisma.invoice.groupBy({
+      by: ["currency"],
       where: { userId: session.user.id, status: "PAID" },
       _sum: { total: true },
     }),
-    prisma.invoice.aggregate({
+    prisma.invoice.groupBy({
+      by: ["currency"],
       where: { userId: session.user.id, status: { in: ["SENT", "OVERDUE", "PARTIAL"] } },
       _sum: { total: true },
     }),
@@ -76,20 +72,20 @@ export default async function InvoicesPage() {
 
       {/* Revenue Metrics */}
       {invoices.length > 0 && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="h-4 w-4 text-emerald-400" />
               <p className="text-xs font-semibold text-emerald-400/70 uppercase tracking-wider">Collected</p>
             </div>
-            <p className="text-2xl font-bold text-emerald-400">{formatCurrency(paidTotal._sum.total ?? 0)}</p>
+            <p className="break-words text-2xl font-bold text-emerald-400">{formatTotals(paidTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency)}</p>
           </div>
           <div className="rounded-2xl border border-orange-500/15 bg-orange-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
               <Clock className="h-4 w-4 text-orange-400" />
               <p className="text-xs font-semibold text-orange-400/70 uppercase tracking-wider">Pending</p>
             </div>
-            <p className="text-2xl font-bold text-orange-400">{formatCurrency(pendingTotal._sum.total ?? 0)}</p>
+            <p className="break-words text-2xl font-bold text-orange-400">{formatTotals(pendingTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency)}</p>
           </div>
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
@@ -125,7 +121,7 @@ export default async function InvoicesPage() {
         </div>
       ) : (
         <div className="list-shell">
-          <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-white/[0.06] px-6 py-3">
+          <div className="hidden grid-cols-[1fr_auto_auto] gap-4 border-b sm:grid border-white/[0.06] px-6 py-3">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-white/25">Invoice</span>
             <span className="text-[10px] font-semibold uppercase tracking-widest text-white/25">Amount</span>
             <span className="text-[10px] font-semibold uppercase tracking-widest text-white/25">Status</span>
@@ -136,12 +132,12 @@ export default async function InvoicesPage() {
               <Link
                 key={inv.id}
                 href={`/invoices/${inv.id}`}
-                className={`group grid grid-cols-[1fr_auto_auto] items-center gap-4 px-6 py-4 transition-colors hover:bg-white/[0.04] ${
+                className={`group grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-4 sm:grid-cols-[1fr_auto_auto] sm:gap-4 sm:px-6 transition-colors hover:bg-white/[0.04] ${
                   i < invoices.length - 1 ? "border-b border-white/[0.06]" : ""
                 }`}
               >
-                <div className="flex items-center gap-4 min-w-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+                <div className="row-span-2 flex items-center gap-3 min-w-0 sm:row-span-1 sm:gap-4">
+                  <div className="hidden h-9 w-9 shrink-0 items-center sm:flex justify-center rounded-xl border border-white/10 bg-white/5">
                     <DollarSign className="h-4 w-4 text-white/40" />
                   </div>
                   <div className="min-w-0">
@@ -149,8 +145,8 @@ export default async function InvoicesPage() {
                     <p className="text-xs text-white/40 truncate">{inv.client.name}</p>
                   </div>
                 </div>
-                <span className="text-sm font-bold text-white tabular-nums">{formatCurrency(inv.total)}</span>
-                <div className="flex items-center gap-2">
+                <span className="justify-self-end text-sm font-bold text-white tabular-nums">{formatMoney(inv.total, inv.currency)}</span>
+                <div className="flex items-center justify-end gap-2">
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${s.className}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
                     {s.label}

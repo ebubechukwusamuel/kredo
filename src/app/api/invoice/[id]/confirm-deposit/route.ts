@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
 import { confirmedTotal } from "@/lib/payments"
 import { sendEmail, paymentPendingNotificationEmail, getBaseUrl } from "@/lib/email"
 
@@ -65,7 +66,7 @@ export async function POST(
       const { subject, html } = paymentPendingNotificationEmail({
         clientName,
         projectName,
-        depositAmount: `${invoice.currency} ${amount.toFixed(2)}`,
+        depositAmount: formatMoney(amount, invoice.currency),
         invoiceNumber: invoice.number,
         invoiceLink: `${getBaseUrl()}/invoices/${id}`,
         brandName,

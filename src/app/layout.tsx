@@ -3,11 +3,11 @@ import Script from "next/script"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Kredo — The Freelancer OS",
+  title: "Kredo: The Freelancer OS",
   description:
     "All-in-one platform for freelancers. Proposals, invoices, time tracking, expenses, and client management.",
   openGraph: {
-    title: "Kredo — The Freelancer OS",
+    title: "Kredo: The Freelancer OS",
     description:
       "All-in-one platform for freelancers. Proposals, invoices, time tracking, expenses, and client management.",
   },

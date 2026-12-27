@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { revalidatePath } from "next/cache"
+import { RESERVED_SLUGS, toSlug } from "@/lib/slug"
 
 export async function updateBranding(formData: FormData) {
   const session = await auth()
@@ -11,10 +12,14 @@ export async function updateBranding(formData: FormData) {
   const brandName = formData.get("brandName") as string
   const brandColor = formData.get("brandColor") as string
   const logoUrl = formData.get("logoUrl") as string
-  const slug = formData.get("slug") as string
+  const slug = toSlug((formData.get("slug") as string) || "")
   const bankName = formData.get("bankName") as string
   const bankAccountName = formData.get("bankAccountName") as string
   const bankAccountNumber = formData.get("bankAccountNumber") as string
+
+  if (RESERVED_SLUGS.has(slug)) {
+    throw new Error("That link name is reserved. Please choose another one")
+  }
 
   if (slug) {
     const existing = await prisma.user.findUnique({ where: { slug } })

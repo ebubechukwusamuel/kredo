@@ -77,7 +77,7 @@ export function ProjectDetailActions({
             </select>
           </div>
           <div className="space-y-2">
-            <label htmlFor="edit-budget" className="text-sm font-medium">Budget ($)</label>
+            <label htmlFor="edit-budget" className="text-sm font-medium">Budget</label>
             <input
               id="edit-budget"
               name="budget"

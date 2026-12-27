@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { userCurrency } from "@/lib/currency"
 import { InvoiceForm } from "@/components/forms/invoice-form"
 import { Receipt } from "lucide-react"
 
@@ -9,6 +10,7 @@ export default async function NewInvoicePage(props: {
 }) {
   const session = await auth()
   if (!session?.user) redirect("/login")
+  const currency = await userCurrency(session.user.id!)
 
   const searchParams = await props.searchParams
 
@@ -37,6 +39,7 @@ export default async function NewInvoicePage(props: {
       <div className="form-card">
         <InvoiceForm
           clients={clients}
+          defaultCurrency={currency}
           initialClientId={searchParams?.clientId}
           requestId={searchParams?.requestId}
         />

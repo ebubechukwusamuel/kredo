@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
 import { RequestActions } from "@/components/forms/request-actions"
 import { ArrowLeft, Mail, Phone, Building2, User, FileText, Link2, Clock, Inbox } from "lucide-react"
 import Link from "next/link"
@@ -176,13 +177,13 @@ export default async function RequestDetailPage(
             </div>
             <div className="flex items-center justify-between">
               <span className="text-white/45">Total</span>
-              <span className="font-medium">${req.invoice.total.toFixed(2)}</span>
+              <span className="font-medium">{formatMoney(req.invoice.total, req.invoice.currency)}</span>
             </div>
             {req.invoice.depositAmount && (
               <div className="flex items-center justify-between">
                 <span className="text-white/45">Deposit (50%)</span>
                 <span className="font-medium">
-                  ${req.invoice.depositAmount.toFixed(2)}
+                  {formatMoney(req.invoice.depositAmount, req.invoice.currency)}
                 </span>
               </div>
             )}

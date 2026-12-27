@@ -2,6 +2,8 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
+import { userCurrency } from "@/lib/currency"
 import { Plus, Wallet, TrendingDown, ShieldCheck, Tag } from "lucide-react"
 
 const categoryConfig: Record<string, { label: string; color: string; bg: string }> = {
@@ -15,15 +17,6 @@ const categoryConfig: Record<string, { label: string; color: string; bg: string 
   OTHER:     { label: "Other",      color: "text-white/40",    bg: "bg-white/5 border-white/10" },
 }
 
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(amount)
-}
-
 function formatDate(date: Date) {
   return new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" }).format(date)
 }
@@ -31,6 +24,7 @@ function formatDate(date: Date) {
 export default async function ExpensesPage() {
   const session = await auth()
   if (!session?.user) redirect("/login")
+  const currency = await userCurrency(session.user.id!)
 
   const [expenses, totals, deductibleTotal] = await Promise.all([
     prisma.expense.findMany({
@@ -80,20 +74,20 @@ export default async function ExpensesPage() {
 
       {/* Metrics */}
       {expenses.length > 0 && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           <div className="rounded-2xl border border-orange-500/15 bg-orange-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
               <TrendingDown className="h-4 w-4 text-orange-400" />
               <p className="text-xs font-semibold text-orange-400/70 uppercase tracking-wider">Total Spent</p>
             </div>
-            <p className="text-2xl font-bold text-orange-400">{formatCurrency(totalAmount)}</p>
+            <p className="text-2xl font-bold text-orange-400">{formatMoney(totalAmount, currency)}</p>
           </div>
           <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
               <ShieldCheck className="h-4 w-4 text-emerald-400" />
               <p className="text-xs font-semibold text-emerald-400/70 uppercase tracking-wider">Tax Deductible</p>
             </div>
-            <p className="text-2xl font-bold text-emerald-400">{formatCurrency(deductibleAmount)}</p>
+            <p className="text-2xl font-bold text-emerald-400">{formatMoney(deductibleAmount, currency)}</p>
           </div>
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
@@ -159,7 +153,7 @@ export default async function ExpensesPage() {
                   </div>
                 </div>
                 <span className="ml-4 text-sm font-bold text-white tabular-nums shrink-0">
-                  {formatCurrency(e.amount)}
+                  {formatMoney(e.amount, currency)}
                 </span>
               </div>
             )
@@ -168,7 +162,7 @@ export default async function ExpensesPage() {
           {/* Total footer */}
           <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.02] px-6 py-4">
             <span className="text-sm font-semibold text-white/50">Total</span>
-            <span className="text-base font-bold text-orange-400">{formatCurrency(totalAmount)}</span>
+            <span className="text-base font-bold text-orange-400">{formatMoney(totalAmount, currency)}</span>
           </div>
         </div>
       )}

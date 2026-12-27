@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useActionState } from "react"
+import { formatMoney } from "@/lib/money"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { createInvoice } from "@/app/actions/invoice"
@@ -17,7 +18,9 @@ export function InvoiceForm({
   clients,
   initialClientId,
   requestId,
+  defaultCurrency,
 }: {
+  defaultCurrency: string
   clients: { id: string; name: string; company: string | null }[]
   initialClientId?: string
   requestId?: string
@@ -31,6 +34,9 @@ export function InvoiceForm({
   const [items, setItems] = useState<LineItem[]>([
     { id: "1", description: "", quantity: "1", rate: "" },
   ])
+
+  const [currency, setCurrency] = useState(defaultCurrency)
+  const [taxRate, setTaxRate] = useState("0")
 
   function addItem() {
     setItems((prev) => [
@@ -61,6 +67,8 @@ export function InvoiceForm({
     return sum + qty * rate
   }, 0)
 
+  const total = subtotal * (1 + (parseFloat(taxRate) || 0) / 100)
+
   return (
     <form action={formAction} className="space-y-6">
       {requestId && <input type="hidden" name="requestId" value={requestId} />}
@@ -79,7 +87,7 @@ export function InvoiceForm({
           <option value="">Select a client</option>
           {clients.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}{c.company ? ` — ${c.company}` : ""}
+              {c.name}{c.company ? `, ${c.company}` : ""}
             </option>
           ))}
         </select>
@@ -153,10 +161,10 @@ export function InvoiceForm({
                   className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors text-right focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
               </div>
-              <div className="col-span-2 flex items-center justify-end text-sm font-medium">
-                ${(parseFloat(item.quantity || "0") * parseFloat(item.rate || "0")).toFixed(2)}
+              <div className="col-span-4 flex min-w-0 items-center justify-end break-all text-sm font-medium md:col-span-2">
+                {formatMoney((parseFloat(item.quantity) || 0) * (parseFloat(item.rate) || 0), currency)}
               </div>
-              <div className="col-span-2 md:col-span-1 flex items-center justify-end">
+              <div className="col-span-12 flex items-center justify-end md:col-span-1">
                 {items.length > 1 && (
                   <button
                     type="button"
@@ -171,10 +179,10 @@ export function InvoiceForm({
           ))}
 
           <div className="flex justify-end border-t px-3 py-2">
-            <div className="w-48 space-y-1 text-sm">
+            <div className="w-full max-w-64 space-y-1 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Subtotal</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>{formatMoney(subtotal, currency)}</span>
               </div>
               <div className="flex items-center justify-between gap-2">
                 <span className="text-muted-foreground">Tax (%)</span>
@@ -183,13 +191,14 @@ export function InvoiceForm({
                   type="number"
                   step="0.01"
                   min="0"
-                  defaultValue="0"
+                  value={taxRate}
+                  onChange={(e) => setTaxRate(e.target.value)}
                   className="w-20 flex h-7 rounded-md border border-input bg-background px-2 text-right text-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 />
               </div>
               <div className="flex justify-between font-medium border-t pt-1">
                 <span>Total</span>
-                <span>${subtotal.toFixed(2)}</span>
+                <span>{formatMoney(total, currency)}</span>
               </div>
             </div>
           </div>
@@ -215,14 +224,16 @@ export function InvoiceForm({
           <select
             id="currency"
             name="currency"
+            value={currency}
+            onChange={(e) => setCurrency(e.target.value)}
             className="flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <option value="USD">USD — US Dollar</option>
-            <option value="EUR">EUR — Euro</option>
-            <option value="GBP">GBP — British Pound</option>
-            <option value="NGN">NGN — Nigerian Naira</option>
-            <option value="CAD">CAD — Canadian Dollar</option>
-            <option value="AUD">AUD — Australian Dollar</option>
+            <option value="USD">USD · US Dollar</option>
+            <option value="EUR">EUR · Euro</option>
+            <option value="GBP">GBP · British Pound</option>
+            <option value="NGN">NGN · Nigerian Naira</option>
+            <option value="CAD">CAD · Canadian Dollar</option>
+            <option value="AUD">AUD · Australian Dollar</option>
           </select>
         </div>
       </div>

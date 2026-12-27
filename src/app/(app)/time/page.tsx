@@ -93,7 +93,7 @@ export default async function TimePage() {
             <p className="text-xs font-semibold text-red-400/70 uppercase tracking-wider">Today</p>
           </div>
           <p className="text-2xl font-bold text-red-400 font-mono">
-            {todaySeconds > 0 ? formatDuration(todaySeconds) : "—"}
+            {todaySeconds > 0 ? formatDuration(todaySeconds) : "0m"}
           </p>
         </div>
         <div className="rounded-2xl border border-orange-500/15 bg-orange-500/5 px-5 py-4">
@@ -102,7 +102,7 @@ export default async function TimePage() {
             <p className="text-xs font-semibold text-orange-400/70 uppercase tracking-wider">Billable</p>
           </div>
           <p className="text-2xl font-bold text-orange-400 font-mono">
-            {billableSeconds > 0 ? formatDuration(billableSeconds) : "—"}
+            {billableSeconds > 0 ? formatDuration(billableSeconds) : "0m"}
           </p>
         </div>
         <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-5 py-4">
@@ -111,7 +111,7 @@ export default async function TimePage() {
             <p className="text-xs font-semibold text-white/30 uppercase tracking-wider">All Time</p>
           </div>
           <p className="text-2xl font-bold text-white font-mono">
-            {totalSeconds > 0 ? formatDuration(totalSeconds) : "—"}
+            {totalSeconds > 0 ? formatDuration(totalSeconds) : "0m"}
           </p>
         </div>
       </div>

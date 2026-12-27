@@ -73,7 +73,7 @@ export default async function ProposalDetailPage(
               >
                 {proposal.client.name}
               </Link>
-              {proposal.client.company ? ` — ${proposal.client.company}` : ""}
+              {proposal.client.company ? `, ${proposal.client.company}` : ""}
             </p>
           </div>
         </div>

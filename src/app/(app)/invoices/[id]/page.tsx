@@ -2,6 +2,7 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
 import { Button } from "@/components/ui/button"
 import { InvoiceActions } from "@/components/forms/invoice-actions"
 import { ConfirmPaymentButton } from "@/components/forms/confirm-payment-button"
@@ -29,13 +30,6 @@ const statusStyles: Record<string, string> = {
   PAID: "border border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
   OVERDUE: "border border-red-500/20 bg-red-500/10 text-red-300",
   CANCELLED: "border border-white/10 bg-white/5 text-white/45",
-}
-
-function formatCurrency(amount: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency || "USD",
-  }).format(amount)
 }
 
 export default async function InvoiceDetailPage(
@@ -111,7 +105,7 @@ export default async function InvoiceDetailPage(
               >
                 {invoice.client.name}
               </Link>
-              {invoice.client.company ? ` — ${invoice.client.company}` : ""}
+              {invoice.client.company ? `, ${invoice.client.company}` : ""}
             </p>
           </div>
         </div>
@@ -124,7 +118,7 @@ export default async function InvoiceDetailPage(
             Total
           </p>
           <p className="mt-2 text-2xl font-bold text-white">
-            {invoice.currency} {invoice.total.toFixed(2)}
+            {formatMoney(invoice.total, invoice.currency)}
           </p>
         </div>
         <div className="metric-card">
@@ -133,7 +127,7 @@ export default async function InvoiceDetailPage(
             Subtotal
           </p>
           <p className="mt-2 text-lg font-bold text-white">
-            {invoice.currency} {invoice.amount.toFixed(2)}
+            {formatMoney(invoice.amount, invoice.currency)}
           </p>
         </div>
         <div className="metric-card">
@@ -141,7 +135,7 @@ export default async function InvoiceDetailPage(
             Tax
           </p>
           <p className="mt-2 text-lg font-bold text-white">
-            {invoice.currency} {invoice.tax.toFixed(2)}
+            {formatMoney(invoice.tax, invoice.currency)}
           </p>
         </div>
         <div className="metric-card">
@@ -176,12 +170,11 @@ export default async function InvoiceDetailPage(
               <div className="flex-1">
                 <p className="text-sm font-medium text-white">{item.description}</p>
                 <p className="text-xs text-white/42">
-                  {item.quantity} &times; {invoice.currency}{" "}
-                  {item.rate.toFixed(2)}
+                  {item.quantity} &times; {formatMoney(item.rate, invoice.currency)}
                 </p>
               </div>
               <p className="text-sm font-bold text-white">
-                {invoice.currency} {item.amount.toFixed(2)}
+                {formatMoney(item.amount, invoice.currency)}
               </p>
             </div>
           ))}
@@ -191,19 +184,19 @@ export default async function InvoiceDetailPage(
             <div className="flex justify-between">
               <span className="text-white/45">Subtotal</span>
               <span>
-                {invoice.currency} {invoice.amount.toFixed(2)}
+                {formatMoney(invoice.amount, invoice.currency)}
               </span>
             </div>
             <div className="flex justify-between">
               <span className="text-white/45">Tax</span>
               <span>
-                {invoice.currency} {invoice.tax.toFixed(2)}
+                {formatMoney(invoice.tax, invoice.currency)}
               </span>
             </div>
             <div className="flex justify-between border-t border-white/10 pt-2 font-bold text-white">
               <span>Total</span>
               <span>
-                {invoice.currency} {invoice.total.toFixed(2)}
+                {formatMoney(invoice.total, invoice.currency)}
               </span>
             </div>
           </div>
@@ -246,7 +239,7 @@ export default async function InvoiceDetailPage(
                   <p className={`text-sm font-medium ${
                     payment.status === "CONFIRMED" ? "text-green-600" : "text-amber-600"
                   }`}>
-                    +{invoice.currency} {payment.amount.toFixed(2)}
+                    +{formatMoney(payment.amount, invoice.currency)}
                   </p>
                   {payment.status === "PENDING" && (
                     <ConfirmPaymentButton paymentId={payment.id} />

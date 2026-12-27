@@ -1329,3 +1329,10 @@
   .cta-title { font-size: 30px; }
   .section-title { font-size: 30px; }
 }
+
+/* Phones: keep the logo and both buttons on one line */
+@media (max-width: 560px) {
+  .kredo-nav { padding: 0 16px; gap: 8px; }
+  .kredo-nav-right { gap: 8px; }
+  .kredo-nav-right a { white-space: nowrap; padding-left: 12px; padding-right: 12px; font-size: 13px; }
+}

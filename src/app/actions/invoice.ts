@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
 import { sendEmail, invoiceEmail, receiptEmail } from "@/lib/email"
 import { confirmedTotal, covers } from "@/lib/payments"
 
@@ -99,8 +100,8 @@ export async function createInvoice(formData: FormData) {
     const { subject, html } = invoiceEmail({
       clientName: invoice.client.name,
       invoiceNumber: invoice.number,
-      invoiceTotal: `${invoice.currency} ${invoice.total.toFixed(2)}`,
-      depositAmount: `${invoice.currency} ${depositAmount.toFixed(2)}`,
+      invoiceTotal: formatMoney(invoice.total, invoice.currency),
+      depositAmount: formatMoney(depositAmount, invoice.currency),
       paymentLink,
       brandColor,
       brandName,
@@ -190,8 +191,8 @@ export async function updateInvoiceStatus(
         const { subject, html } = invoiceEmail({
           clientName: invoice.client.name,
           invoiceNumber: invoice.number,
-          invoiceTotal: `${invoice.currency} ${invoice.total.toFixed(2)}`,
-          depositAmount: `${invoice.currency} ${depositAmount.toFixed(2)}`,
+          invoiceTotal: formatMoney(invoice.total, invoice.currency),
+          depositAmount: formatMoney(depositAmount, invoice.currency),
           paymentLink,
           brandColor,
           brandName,
@@ -311,9 +312,9 @@ export async function confirmPayment(paymentId: string) {
         clientName: invoice.client.name,
         projectName: req?.projectName || invoice.items[0]?.description || `Invoice ${invoice.number}`,
         invoiceNumber: invoice.number,
-        amountPaid: `${invoice.currency} ${payment.amount.toFixed(2)}`,
+        amountPaid: formatMoney(payment.amount, invoice.currency),
         paymentType: isFullPayment ? "full" : "deposit",
-        balanceRemaining: isFullPayment ? undefined : `${invoice.currency} ${balanceRemaining.toFixed(2)}`,
+        balanceRemaining: isFullPayment ? undefined : formatMoney(balanceRemaining, invoice.currency),
         brandColor,
         brandName,
         confirmationDate: new Date().toLocaleDateString("en-US", {

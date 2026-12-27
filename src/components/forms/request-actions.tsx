@@ -129,7 +129,7 @@ export function RequestActions({ request }: RequestActionsProps) {
 
         {request.status === "DELIVERED" && request.deliveryLink && (
           <div className="text-sm text-muted-foreground">
-            Delivered — project link has been sent to the client.
+            Delivered. The project link has been sent to the client.
           </div>
         )}
       </div>

@@ -1,5 +1,6 @@
 "use client"
 
+import { formatMoney } from "@/lib/money"
 import { useState, useRef } from "react"
 import { Clock, Copy, Printer, CheckCircle } from "lucide-react"
 import { PrintDocument, PrintInvoiceBody } from "@/components/print-document"
@@ -55,12 +56,7 @@ interface ClientPaymentPageProps {
   invoiceId: string
 }
 
-function formatCurrency(amount: number, currency: string) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: currency || "USD",
-  }).format(amount)
-}
+const formatCurrency = formatMoney
 
 export function ClientPaymentPage({
   invoice,
@@ -295,7 +291,7 @@ export function ClientPaymentPage({
           justify-content: flex-end;
         }
         .kp-totals {
-          min-width: 200px;
+          min-width: 280px;
         }
         .kp-totals-row {
           display: flex;
@@ -313,6 +309,8 @@ export function ClientPaymentPage({
         }
         .kp-totals-deposit {
           display: flex;
+          align-items: baseline;
+          gap: 24px;
           justify-content: space-between;
           padding: 8px 0 0;
           margin-top: 4px;
@@ -575,7 +573,7 @@ export function ClientPaymentPage({
                     {freelancer.name}
                   </div>
                 )}
-                <div className="kp-header-sub">{freelancer.name}</div>
+                {freelancer.logoUrl && <div className="kp-header-sub">{freelancer.name}</div>}
               </div>
               <div className="kp-header-right">
                 <div className="kp-header-label">Invoice</div>

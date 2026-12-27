@@ -136,7 +136,7 @@ export function SettingsForm({
           </select>
         </div>
         <div className="space-y-2">
-          <label htmlFor="rate" className="text-sm font-medium">Default Hourly Rate ($)</label>
+          <label htmlFor="rate" className="text-sm font-medium">Default Hourly Rate</label>
           <input
             id="rate"
             name="rate"

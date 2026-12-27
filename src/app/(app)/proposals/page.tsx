@@ -2,6 +2,8 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney } from "@/lib/money"
+import { userCurrency } from "@/lib/currency"
 import { Plus, FileText, ArrowRight, Eye, CheckCircle, XCircle } from "lucide-react"
 
 const statusConfig: Record<string, { label: string; dot: string; className: string }> = {
@@ -13,18 +15,10 @@ const statusConfig: Record<string, { label: string; dot: string; className: stri
   EXPIRED:  { label: "Expired",  dot: "bg-white/20",       className: "bg-white/5 text-white/30 border border-white/8" },
 }
 
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
-}
-
 export default async function ProposalsPage() {
   const session = await auth()
   if (!session?.user) redirect("/login")
+  const currency = await userCurrency(session.user.id!)
 
   const proposals = await prisma.proposal.findMany({
     where: { userId: session.user.id },
@@ -69,13 +63,13 @@ export default async function ProposalsPage() {
 
       {/* Metrics */}
       {proposals.length > 0 && (
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
           <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
               <CheckCircle className="h-4 w-4 text-emerald-400" />
               <p className="text-xs font-semibold text-emerald-400/70 uppercase tracking-wider">Won Value</p>
             </div>
-            <p className="text-2xl font-bold text-emerald-400">{formatCurrency(totalValue)}</p>
+            <p className="text-2xl font-bold text-emerald-400">{formatMoney(totalValue, currency)}</p>
           </div>
           <div className="rounded-2xl border border-blue-500/15 bg-blue-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
@@ -92,7 +86,7 @@ export default async function ProposalsPage() {
             <p className="text-2xl font-bold text-white">
               {proposals.length > 0
                 ? `${Math.round((acceptedCount / proposals.length) * 100)}%`
-                : "—"}
+                : "None"}
             </p>
           </div>
         </div>
@@ -117,7 +111,7 @@ export default async function ProposalsPage() {
         </div>
       ) : (
         <div className="list-shell">
-          <div className="grid grid-cols-[1fr_auto_auto] gap-4 border-b border-white/[0.06] px-6 py-3">
+          <div className="hidden grid-cols-[1fr_auto_auto] gap-4 border-b sm:grid border-white/[0.06] px-6 py-3">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-white/25">Proposal</span>
             <span className="text-[10px] font-semibold uppercase tracking-widest text-white/25">Value</span>
             <span className="text-[10px] font-semibold uppercase tracking-widest text-white/25">Status</span>
@@ -129,25 +123,25 @@ export default async function ProposalsPage() {
               <Link
                 key={p.id}
                 href={`/proposals/${p.id}`}
-                className={`group grid grid-cols-[1fr_auto_auto] items-center gap-4 px-6 py-4 transition-colors hover:bg-white/[0.04] ${
+                className={`group grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 px-4 py-4 sm:grid-cols-[1fr_auto_auto] sm:gap-4 sm:px-6 transition-colors hover:bg-white/[0.04] ${
                   i < proposals.length - 1 ? "border-b border-white/[0.06]" : ""
                 }`}
               >
-                <div className="flex items-center gap-4 min-w-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5">
+                <div className="row-span-2 flex items-center gap-3 min-w-0 sm:row-span-1 sm:gap-4">
+                  <div className="hidden h-9 w-9 shrink-0 items-center sm:flex justify-center rounded-xl border border-white/10 bg-white/5">
                     <FileText className="h-4 w-4 text-amber-400/70" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-white truncate">{p.title}</p>
+                    <p className="text-sm font-semibold text-white line-clamp-2">{p.title}</p>
                     <p className="text-xs text-white/40 truncate">{p.client.name}</p>
                   </div>
                 </div>
 
-                <span className="text-sm font-bold text-white tabular-nums">
-                  {p.amount ? formatCurrency(p.amount) : "—"}
+                <span className="justify-self-end text-sm font-bold text-white tabular-nums">
+                  {p.amount ? formatMoney(p.amount, currency) : "None"}
                 </span>
 
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-end gap-2">
                   <span className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${s.className}`}>
                     <span className={`h-1.5 w-1.5 rounded-full ${s.dot}`} />
                     {s.label}

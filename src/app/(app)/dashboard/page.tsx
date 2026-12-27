@@ -1,9 +1,12 @@
 import Link from "next/link"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { formatMoney, formatTotals } from "@/lib/money"
+import { userCurrency } from "@/lib/currency"
 import {
   ArrowRight,
   DollarSign,
+  Receipt,
   FileText,
   Users,
   Briefcase,
@@ -23,15 +26,6 @@ const statusStyles: Record<string, string> = {
   CANCELLED: "bg-white/5 text-gray-400 border border-white/10",
 }
 
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount)
-}
-
 function formatDuration(seconds: number) {
   const hours = Math.floor(seconds / 3600)
   const minutes = Math.floor((seconds % 3600) / 60)
@@ -43,6 +37,7 @@ function formatDuration(seconds: number) {
 export default async function DashboardPage() {
   const session = await auth()
   const userId = session?.user?.id
+  const currency = await userCurrency(userId!)
   const name = session?.user?.name || session?.user?.email
 
   const [
@@ -61,11 +56,13 @@ export default async function DashboardPage() {
     prisma.proposal.count({ where: { userId } }),
     prisma.invoice.count({ where: { userId } }),
     prisma.project.count({ where: { userId } }),
-    prisma.invoice.aggregate({
+    prisma.invoice.groupBy({
+      by: ["currency"],
       where: { userId, status: "PAID" },
       _sum: { total: true },
     }),
-    prisma.invoice.aggregate({
+    prisma.invoice.groupBy({
+      by: ["currency"],
       where: { userId, status: { in: ["SENT", "OVERDUE", "PARTIAL"] } },
       _sum: { total: true },
     }),
@@ -121,9 +118,9 @@ export default async function DashboardPage() {
     {
       icon: TrendingUp,
       label: "Revenue",
-      value: formatCurrency(paidTotal._sum.total ?? 0),
+      value: formatTotals(paidTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency),
       href: "/invoices",
-      sub: pendingTotal._sum.total ? `${formatCurrency(pendingTotal._sum.total)} pending` : null,
+      sub: pendingTotal.length ? `${formatTotals(pendingTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency)} pending` : null,
       glowColor: "group-hover:shadow-[0_0_30px_rgba(239,68,68,0.2)]",
       iconColor: "text-red-400",
     },
@@ -233,12 +230,12 @@ export default async function DashboardPage() {
                     <Link
                       key={inv.id}
                       href={`/invoices/${inv.id}`}
-                      className="animate-fade-in-up flex items-center justify-between px-6 py-5 transition-colors hover:bg-white/5 border-b border-white/10 last:border-b-0"
+                      className="animate-fade-in-up flex items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5 transition-colors hover:bg-white/5 border-b border-white/10 last:border-b-0"
                       style={{ animationDelay: `${i * 60}ms`, animationFillMode: "backwards" }}
                     >
-                      <div className="flex items-center gap-5">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/5 border border-white/10">
-                          <DollarSign className="h-5 w-5 text-white/50" />
+                      <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+                        <div className="hidden h-10 w-10 sm:flex items-center justify-center rounded-full bg-white/5 border border-white/10">
+                          <Receipt className="h-5 w-5 text-white/50" />
                         </div>
                         <div>
                           <p className="text-sm font-semibold text-[#FAFAFA]">{inv.number}</p>
@@ -247,9 +244,9 @@ export default async function DashboardPage() {
                           </p>
                         </div>
                       </div>
-                      <div className="flex items-center gap-5">
+                      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-5">
                         <span className="text-sm font-semibold text-[#FAFAFA]">
-                          {formatCurrency(inv.total)}
+                          {formatMoney(inv.total, inv.currency)}
                         </span>
                         <span
                           className={`inline-flex items-center rounded-full px-3 py-1 text-[10px] uppercase font-bold tracking-wider ${
@@ -374,7 +371,7 @@ export default async function DashboardPage() {
                   <div className="flex justify-between items-center text-xs">
                     <span className="text-[#A1A1AA]">Total Expenses</span>
                     <span className="text-[#FAFAFA] font-mono font-semibold">
-                      {formatCurrency(totalExpenses)}
+                      {formatMoney(totalExpenses, currency)}
                     </span>
                   </div>
                 </div>
