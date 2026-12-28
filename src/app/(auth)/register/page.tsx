@@ -99,6 +99,11 @@ export default function RegisterPage() {
             <input
               id="email"
               name="email"
+              ref={(el) => {
+                // carried over from the box in the home page footer
+                const given = el && new URLSearchParams(window.location.search).get("email")
+                if (el && given && !el.value) el.value = given
+              }}
               type="email"
               required
               className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
