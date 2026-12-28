@@ -37,13 +37,13 @@ export function Header() {
     .toUpperCase()
 
   return (
-    <header className="app-header sticky top-0 z-40 flex min-h-16 items-center justify-between gap-4 border-b border-white/[0.08] bg-[#0A0B12]/82 px-4 backdrop-blur-xl sm:px-6">
+    <header className="app-header relative z-40 mx-2.5 mt-2.5 flex min-h-16 items-center justify-between gap-3 rounded-full border border-white/10 bg-[#181a21] pl-3 pr-2.5 sm:mx-5 sm:mt-4 sm:pl-6 sm:pr-3">
       <div className="flex items-center gap-3 lg:hidden">
         <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
           <Dialog.Trigger asChild>
             <button
               aria-label="Open navigation"
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-white/75 transition-all hover:bg-white/[0.09] hover:text-white"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/75 transition-all hover:bg-white/[0.09] hover:text-white"
             >
               <Menu className="h-5 w-5" />
             </button>
@@ -84,7 +84,7 @@ export function Header() {
       {session?.user && (
         <div className="flex items-center gap-3">
           <DropdownMenu.Root>
-            <DropdownMenu.Trigger className="hidden h-10 items-center gap-2 rounded-xl border border-blue-400/20 bg-blue-500/10 px-4 text-sm font-semibold text-blue-100 outline-none transition-all hover:bg-blue-500/15 sm:flex">
+            <DropdownMenu.Trigger className="hidden h-10 items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-4 text-sm font-semibold text-blue-100 outline-none transition-all hover:bg-blue-500/15 sm:flex">
               <Plus className="h-4 w-4" />
               New
               <ChevronDown className="h-3.5 w-3.5 text-blue-100/50" />
@@ -116,7 +116,7 @@ export function Header() {
 
           <button
             aria-label="Notifications"
-            className="group relative flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-white/55 transition-all hover:bg-white/[0.09] hover:text-white hover:border-blue-400/20"
+            className="group relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/55 transition-all hover:bg-white/[0.09] hover:text-white hover:border-blue-400/20"
           >
             <Bell className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 group-hover:text-blue-300" />
             <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
@@ -126,7 +126,7 @@ export function Header() {
           </button>
 
           <DropdownMenu.Root>
-            <DropdownMenu.Trigger className="flex h-10 items-center gap-2.5 rounded-xl border border-white/10 bg-white/[0.05] px-2.5 outline-none transition-all hover:border-white/18 hover:bg-white/[0.09] sm:px-3">
+            <DropdownMenu.Trigger className="flex h-10 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 outline-none transition-all hover:border-white/18 hover:bg-white/[0.09] sm:px-3">
               <Avatar.Root className="brand-gradient flex h-7 w-7 items-center justify-center overflow-hidden rounded-full shadow-[0_10px_24px_rgba(47,91,255,0.24)]">
                 {session.user.image ? (
                   <Avatar.Image src={session.user.image} alt="" className="h-full w-full object-cover" />

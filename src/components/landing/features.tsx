@@ -1,22 +1,43 @@
 "use client"
 
-import { motion, useReducedMotion } from "framer-motion"
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import { useEffect, useRef, useState } from "react"
 import { Paperclip } from "lucide-react"
 import { Rise } from "./motion"
 
 export function Features() {
   const still = useReducedMotion()
   const once = { once: true, margin: "0px 0px -15% 0px" }
+
+  // On a computer the three cards start as one loose pile and deal out into place.
+  // On a phone they stick and stack on each other (see home.css).
+  const bento = useRef<HTMLDivElement>(null)
+  const [wide, setWide] = useState(false)
+  useEffect(() => {
+    const q = window.matchMedia("(min-width: 861px)")
+    const set = () => setWide(q.matches)
+    set()
+    q.addEventListener("change", set)
+    return () => q.removeEventListener("change", set)
+  }, [])
+  const { scrollYProgress: p } = useScroll({ target: bento, offset: ["start end", "start 0.3"] })
+  const deal = wide && !still
+  const leftX = useTransform(p, [0, 1], ["52%", "0%"])
+  const rightX = useTransform(p, [0, 1], ["-52%", "0%"])
+  const tiltL = useTransform(p, [0, 1], [-10, 0])
+  const tiltR = useTransform(p, [0, 1], [9, 0])
+  const lowY = useTransform(p, [0, 1], [-170, 0])
+  const small = useTransform(p, [0, 1], [0.86, 1])
   return (
-    <section id="features" className="kh-light">
+    <section className="kh-light">
       <div className="kh-wrap">
         <Rise className="kh-head">
           <h2>Everything between<br />hello and paid</h2>
           <p>Your clients, their requests and your money, kept together from the first message to the final payment.</p>
         </Rise>
 
-        <div className="kh-bento">
-          <Rise className="kh-card">
+        <div className="kh-bento" ref={bento}>
+          <motion.div className="kh-card kh-card-1" style={deal ? { x: leftX, rotate: tiltL, scale: small } : { x: 0, rotate: 0, scale: 1 }}>
             <h3>Know what you earn</h3>
             <p>Confirmed payments add up on your dashboard, in your own currency.</p>
             <div className="kh-panel">
@@ -33,9 +54,9 @@ export function Features() {
                 />
               </svg>
             </div>
-          </Rise>
+          </motion.div>
 
-          <Rise className="kh-card" delay={0.12}>
+          <motion.div className="kh-card kh-card-2" style={deal ? { x: rightX, rotate: tiltR, scale: small } : { x: 0, rotate: 0, scale: 1 }}>
             <h3>Your own request page</h3>
             <p>Share one link. Clients say what they need and attach files.</p>
             <div className="kh-panel">
@@ -44,9 +65,9 @@ export function Features() {
               <div className="kh-field">Budget<b>₦200,000 to ₦500,000</b></div>
               <div className="kh-field kh-file"><Paperclip size={13} /> sketch.jpg</div>
             </div>
-          </Rise>
+          </motion.div>
 
-          <Rise className="kh-card kh-card-wide">
+          <motion.div className="kh-card kh-card-wide kh-card-3" style={deal ? { y: lowY, scale: small } : { y: 0, scale: 1 }}>
             <div>
               <h3>See who still owes you</h3>
               <p>Every invoice shows where it stands: sent, deposit paid, paid in full or overdue.</p>
@@ -67,7 +88,7 @@ export function Features() {
                 </div>
               ))}
             </div>
-          </Rise>
+          </motion.div>
         </div>
       </div>
     </section>

@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { useState } from "react"
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from "framer-motion"
+import { AnimatePresence, motion } from "framer-motion"
 import { Menu, X } from "lucide-react"
 import { KredoLogo } from "@/components/kredo-logo"
 
@@ -15,13 +15,10 @@ const LINKS = [
 
 export function LandingNav() {
   const [open, setOpen] = useState(false)
-  const [solid, setSolid] = useState(false)
-  const { scrollY } = useScroll()
-  useMotionValueEvent(scrollY, "change", (y) => setSolid(y > 24))
 
   return (
-    <header className={`kh-nav ${solid || open ? "is-solid" : ""}`}>
-      <div className="kh-wrap kh-nav-row">
+    <motion.header className="kh-nav" initial={{ y: -90 }} animate={{ y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}>
+      <div className="kh-nav-row">
         <KredoLogo href="/" tagline={false} />
         <nav className="kh-nav-links" aria-label="Main">
           {LINKS.map(([href, label]) => (
@@ -38,9 +35,9 @@ export function LandingNav() {
           <motion.nav
             className="kh-nav-sheet"
             aria-label="Mobile"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -12 }}
           >
             {LINKS.map(([href, label]) => (
               <a key={href} href={href} onClick={() => setOpen(false)}>{label}</a>
@@ -49,6 +46,6 @@ export function LandingNav() {
           </motion.nav>
         )}
       </AnimatePresence>
-    </header>
+    </motion.header>
   )
 }

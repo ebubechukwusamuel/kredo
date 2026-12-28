@@ -31,21 +31,21 @@ export function LandingFooter({ year }: { year: number }) {
           </Rise>
 
           <div className="kh-footer-links">
-            <div className="kh-footer-brand">
+            <Rise className="kh-footer-brand">
               <KredoLogo href="/" tagline={false} />
               <p>Requests, proposals, invoices and payments for independent workers.</p>
-            </div>
-            <div>
+            </Rise>
+            <Rise delay={0.12}>
               <h3>Product</h3>
               <a href="#features">Features</a>
               <a href="#how">How it works</a>
               <a href="#for-you">Who it&apos;s for</a>
-            </div>
-            <div>
+            </Rise>
+            <Rise delay={0.24}>
               <h3>Account</h3>
               <Link href="/register">Create account</Link>
               <Link href="/login">Sign in</Link>
-            </div>
+            </Rise>
           </div>
 
           <p className="kh-copy">© {year} Kredo. All rights reserved.</p>
