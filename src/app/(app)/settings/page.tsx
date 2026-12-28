@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { SettingsForm } from "@/components/forms/settings-form"
 import { BrandForm } from "@/components/forms/brand-form"
+import { RequestFormSettings } from "@/components/forms/request-form-settings"
 import { PasswordForm } from "@/components/forms/password-form"
 import { Settings, User, Palette, Lock } from "lucide-react"
 
@@ -68,6 +69,17 @@ export default async function SettingsPage() {
         </div>
         <div className="p-6">
           <BrandForm user={user} />
+        </div>
+      </section>
+
+      {/* Request form Section */}
+      <section className="app-panel overflow-hidden rounded-2xl">
+        <div className="border-b border-white/[0.06] px-6 py-4">
+          <h2 className="font-heading text-sm font-semibold text-white">Request Form</h2>
+          <p className="text-xs text-white/40">What clients are asked on your public page</p>
+        </div>
+        <div className="p-6">
+          <RequestFormSettings user={user} />
         </div>
       </section>
 

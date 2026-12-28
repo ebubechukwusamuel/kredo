@@ -47,6 +47,12 @@ model User {
   address         String?
   taxId           String?
   currency        String    @default("USD")
+  // Public request form, chosen during onboarding
+  workType        String?
+  services        String?
+  extraQuestion   String?
+  budgetMode      String    @default("required")
+  budgetOptions   String?
   rate            Float?
   brandName       String?
   brandColor      String    @default("#e85d3a")
@@ -308,6 +314,10 @@ model ProjectRequest {
   clientPhone   String?
   company       String?
   projectName   String
+  projectType   String?
+  budget        String?
+  extraQuestion String?
+  extraAnswer   String?
   description   String?
   features      String?
   referenceUrls String?

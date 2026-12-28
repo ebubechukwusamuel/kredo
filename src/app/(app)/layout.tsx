@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
+import { prisma } from "@/lib/db"
 import { Providers } from "@/components/providers"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
@@ -13,6 +14,11 @@ export default async function AppLayout({
 
   if (!session?.user) {
     redirect("/login")
+  }
+
+  const account = await prisma.user.findUnique({ where: { id: session.user.id }, select: { workType: true } })
+  if (account && !account.workType) {
+    redirect("/onboarding")
   }
 
   return (

@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
+import { toWebLink } from "@/lib/intake"
 import { RequestActions } from "@/components/forms/request-actions"
 import { ArrowLeft, Mail, Phone, Building2, User, FileText, Link2, Clock, Inbox } from "lucide-react"
 import Link from "next/link"
@@ -107,6 +108,30 @@ export default async function RequestDetailPage(
         </div>
       </div>
 
+      {(req.projectType || req.budget) && (
+        <div className="detail-card grid gap-4 sm:grid-cols-2">
+          {req.projectType && (
+            <div>
+              <h2 className="font-heading text-base font-semibold text-white">Type of Work</h2>
+              <p className="mt-2 text-sm text-white/62">{req.projectType}</p>
+            </div>
+          )}
+          {req.budget && (
+            <div>
+              <h2 className="font-heading text-base font-semibold text-white">Budget</h2>
+              <p className="mt-2 text-sm text-white/62">{req.budget}</p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {req.extraAnswer && (
+        <div className="detail-card">
+          <h2 className="font-heading text-base font-semibold text-white">{req.extraQuestion}</h2>
+          <p className="mt-2 whitespace-pre-wrap text-sm text-white/62">{req.extraAnswer}</p>
+        </div>
+      )}
+
       {/* Description */}
       {req.description && (
         <div className="detail-card">
@@ -135,17 +160,16 @@ export default async function RequestDetailPage(
             <h2 className="font-heading text-base font-semibold text-white">References & Examples</h2>
           </div>
           <div className="mt-3 space-y-1">
-            {req.referenceUrls.split("\n").filter(Boolean).map((url, i) => (
-              <a
-                key={i}
-                href={url.trim()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block text-sm text-orange-300 hover:underline"
-              >
-                {url.trim()}
-              </a>
-            ))}
+            {req.referenceUrls.split("\n").filter(Boolean).map((line, i) => {
+              const link = toWebLink(line)
+              return link ? (
+                <a key={i} href={link} target="_blank" rel="noopener noreferrer" className="block break-all text-sm text-orange-300 hover:underline">
+                  {line.trim()}
+                </a>
+              ) : (
+                <p key={i} className="break-words text-sm text-white/62">{line.trim()}</p>
+              )
+            })}
           </div>
         </div>
       )}

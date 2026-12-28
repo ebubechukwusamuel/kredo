@@ -1,0 +1,20 @@
+import { redirect } from "next/navigation"
+import { auth } from "@/lib/auth"
+import { prisma } from "@/lib/db"
+import { OnboardingForm } from "@/components/forms/onboarding-form"
+
+// Deliberately outside the (app) layout: no menu until setup is finished
+export default async function OnboardingPage() {
+  const session = await auth()
+  if (!session?.user?.id) redirect("/login")
+
+  const user = await prisma.user.findUnique({ where: { id: session.user.id } })
+  if (!user) redirect("/login")
+  if (user.workType) redirect("/dashboard")
+
+  return (
+    <main className="min-h-dvh px-4 py-8 sm:py-14">
+      <OnboardingForm user={user} />
+    </main>
+  )
+}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
+import { readWorkFields } from "@/lib/intake"
 
 export async function updateSettings(formData: FormData) {
   const session = await auth()
@@ -24,6 +25,15 @@ export async function updateSettings(formData: FormData) {
     where: { id: session.user.id },
     data,
   })
+
+  revalidatePath("/settings")
+}
+
+export async function updateRequestForm(formData: FormData) {
+  const session = await auth()
+  if (!session?.user?.id) throw new Error("Not authenticated")
+
+  await prisma.user.update({ where: { id: session.user.id }, data: readWorkFields(formData) })
 
   revalidatePath("/settings")
 }

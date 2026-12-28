@@ -162,6 +162,9 @@ body {
     radial-gradient(circle at 15% -10%, rgba(239, 68, 68, 0.16), transparent 34rem),
     radial-gradient(circle at 90% 5%, rgba(249, 115, 22, 0.12), transparent 32rem),
     linear-gradient(180deg, #120d0d 0%, var(--background) 34rem);
+  /* Without these the glow starts again part way down long pages */
+  background-color: var(--background);
+  background-repeat: no-repeat;
   color: var(--foreground);
   text-rendering: optimizeLegibility;
 }

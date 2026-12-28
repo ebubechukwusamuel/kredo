@@ -9,19 +9,38 @@ import { sendEmail, newRequestEmail, deliveryEmail, finalPaymentReminderEmail, g
 
 export async function submitProjectRequest(slug: string, formData: FormData) {
   const user = await prisma.user.findUnique({ where: { slug } })
-  if (!user) throw new Error("Freelancer not found")
+  if (!user) return { success: false, error: "This page is no longer available." }
 
-  const clientName = formData.get("clientName") as string
-  const clientEmail = formData.get("clientEmail") as string
-  const clientPhone = formData.get("clientPhone") as string
-  const company = formData.get("company") as string
-  const projectName = formData.get("projectName") as string
-  const description = formData.get("description") as string
-  const features = formData.get("features") as string
-  const referenceUrls = formData.get("referenceUrls") as string
-  const timeline = formData.get("timeline") as string
+  // Hidden field that people never see. Only spam bots fill it in.
+  if (formData.get("website")) return { success: true }
 
-  // Auto-create or update Client record
+  const field = (name: string, max = 200) => ((formData.get(name) as string) || "").trim().slice(0, max)
+
+  const clientName = field("clientName")
+  const clientEmail = field("clientEmail")
+  const clientPhone = field("clientPhone", 40)
+  const company = field("company")
+  const projectType = field("projectType")
+  const budget = user.budgetMode === "off" ? "" : field("budget")
+  const extraAnswer = user.extraQuestion ? field("extraAnswer", 500) : ""
+  const description = field("description", 4000)
+  const features = field("features", 4000)
+  const referenceUrls = field("referenceUrls", 2000)
+  const timeline = field("timeline")
+  const projectName = field("projectName") || `${projectType} for ${company || clientName}`
+
+  if (!clientName || !projectType || (user.budgetMode === "required" && !budget) || !description || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
+    return { success: false, error: "Please fill in every field marked with *." }
+  }
+
+  // Stops a double tap or a script from filling the inbox
+  const recent = await prisma.projectRequest.count({
+    where: { userId: user.id, clientEmail, createdAt: { gt: new Date(Date.now() - 60_000) } },
+  })
+  if (recent) return { success: false, error: "We already received your request. Please wait a minute before sending another." }
+
+  // Add new clients, and only fill in blanks for existing ones: this page is public,
+  // so it must never overwrite details the freelancer already saved.
   const existingClient = await prisma.client.findFirst({
     where: { userId: user.id, email: clientEmail },
   })
@@ -29,7 +48,10 @@ export async function submitProjectRequest(slug: string, formData: FormData) {
   if (existingClient) {
     await prisma.client.update({
       where: { id: existingClient.id },
-      data: { name: clientName, phone: clientPhone, company },
+      data: {
+        phone: existingClient.phone || clientPhone || null,
+        company: existingClient.company || company || null,
+      },
     })
   } else {
     await prisma.client.create({
@@ -51,6 +73,10 @@ export async function submitProjectRequest(slug: string, formData: FormData) {
       clientPhone,
       company,
       projectName,
+      projectType,
+      budget,
+      extraQuestion: extraAnswer ? user.extraQuestion : null,
+      extraAnswer,
       description,
       features,
       referenceUrls,
