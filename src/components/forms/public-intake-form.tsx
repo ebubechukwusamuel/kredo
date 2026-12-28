@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { submitProjectRequest } from "@/app/actions/requests"
 import { TIMELINES } from "@/lib/intake"
+import { FilePicker } from "@/components/forms/file-picker"
 import { CheckCircle } from "lucide-react"
 
 // 16px text on phones stops iPhones from zooming in when a field is tapped
@@ -56,6 +57,8 @@ export function PublicIntakeForm({
   extraQuestion,
   budgetMode,
   budgets,
+  fileMode,
+  fileHint,
 }: {
   slug: string
   brandName: string
@@ -64,7 +67,10 @@ export function PublicIntakeForm({
   extraQuestion: string | null
   budgetMode: string
   budgets: string[]
+  fileMode: string
+  fileHint: string
 }) {
+  const [files, setFiles] = useState<File[]>([])
   const [sentTo, setSentTo] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -72,10 +78,15 @@ export function PublicIntakeForm({
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault()
     setError(null)
+    if (fileMode === "required" && !files.length) {
+      setError("Please add at least one document or image.")
+      return
+    }
     setLoading(true)
 
     try {
       const formData = new FormData(e.currentTarget)
+      files.forEach((file) => formData.append("files", file))
       const result = await submitProjectRequest(slug, formData)
       if (result.success) {
         setSentTo(String(formData.get("clientEmail") || ""))
@@ -134,6 +145,12 @@ export function PublicIntakeForm({
           <textarea id="referenceUrls" name="referenceUrls" rows={2} maxLength={2000} className={input}
             placeholder="Paste links, one per line" />
         </div>
+        {fileMode !== "off" && (
+          <div>
+            <Label htmlFor="files" optional={fileMode !== "required"}>{fileHint}</Label>
+            <FilePicker files={files} onChange={setFiles} />
+          </div>
+        )}
       </Section>
 
       <Section title={budgetMode === "off" ? "Timing" : "Budget and timing"}>

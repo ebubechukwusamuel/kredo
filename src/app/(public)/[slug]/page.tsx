@@ -86,7 +86,9 @@ export default async function PublicPage(props: { params: Promise<{ slug: string
               hint={work.hint}
               extraQuestion={user.extraQuestion}
               budgetMode={user.budgetMode}
-              budgets={budgets} />
+              budgets={budgets}
+              fileMode={user.fileMode}
+              fileHint={work.files} />
           </div>
           <p className="mt-6 text-center text-sm text-white/40">Powered by Kredo</p>
         </main>

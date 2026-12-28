@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { BUDGET_MODES, WORK_TYPES, workType } from "@/lib/intake"
+import { BUDGET_MODES, FILE_MODES, WORK_TYPES, workType } from "@/lib/intake"
 
 export const fieldClass =
   "w-full rounded-lg border border-input bg-background px-3 py-2.5 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:text-sm"
@@ -15,6 +15,7 @@ export function WorkFields({
     extraQuestion: string | null
     budgetMode: string
     budgetOptions: string | null
+    fileMode: string
   }
 }) {
   const [type, setType] = useState(defaults?.workType ?? "")
@@ -49,6 +50,14 @@ export function WorkFields({
           <div className="space-y-2">
             <label htmlFor="extraQuestion" className="text-sm font-medium">One extra question for your clients (optional)</label>
             <input id="extraQuestion" name="extraQuestion" maxLength={120} value={question} onChange={(e) => setQuestion(e.target.value)} className={fieldClass} placeholder="Leave empty to skip" />
+          </div>
+          <div className="space-y-2">
+            <label htmlFor="fileMode" className="text-sm font-medium">Ask clients for documents or images?</label>
+            <select id="fileMode" name="fileMode" defaultValue={defaults?.fileMode ?? "optional"} className={fieldClass}>
+              {FILE_MODES.map(([value, label]) => (
+                <option key={value} value={value}>{label}</option>
+              ))}
+            </select>
           </div>
           <div className="space-y-2">
             <label htmlFor="budgetMode" className="text-sm font-medium">Ask clients for their budget?</label>

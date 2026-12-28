@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Clients can attach up to 4MB of files to a project request
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
 };
 
 export default nextConfig;

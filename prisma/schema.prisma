@@ -53,6 +53,7 @@ model User {
   extraQuestion   String?
   budgetMode      String    @default("required")
   budgetOptions   String?
+  fileMode        String    @default("optional")
   rate            Float?
   brandName       String?
   brandColor      String    @default("#e85d3a")
@@ -331,7 +332,23 @@ model ProjectRequest {
 
   user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   invoice Invoice? @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  files   RequestFile[]
 
   @@index([userId])
   @@index([invoiceId])
+}
+
+// Documents and images a client attached to a project request
+model RequestFile {
+  id        String   @id @default(cuid())
+  requestId String
+  name      String
+  type      String
+  size      Int
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId])
 }

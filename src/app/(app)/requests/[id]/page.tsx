@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
+import { formatSize } from "@/lib/files"
 import { toWebLink } from "@/lib/intake"
 import { RequestActions } from "@/components/forms/request-actions"
 import { ArrowLeft, Mail, Phone, Building2, User, FileText, Link2, Clock, Inbox } from "lucide-react"
@@ -37,7 +38,10 @@ export default async function RequestDetailPage(
 
   const req = await prisma.projectRequest.findFirst({
     where: { id, userId: session.user.id },
-    include: { invoice: true },
+    include: {
+      invoice: true,
+      files: { select: { id: true, name: true, size: true }, orderBy: { createdAt: "asc" } },
+    },
   })
 
   if (!req) notFound()
@@ -149,6 +153,20 @@ export default async function RequestDetailPage(
           <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-white/62">
             {req.features}
           </p>
+        </div>
+      )}
+
+      {req.files.length > 0 && (
+        <div className="detail-card">
+          <h2 className="font-heading text-base font-semibold text-white">Attached Files</h2>
+          <div className="mt-3 space-y-2">
+            {req.files.map((file) => (
+              <a key={file.id} href={`/api/files/${file.id}`} download className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm hover:bg-white/[0.07]">
+                <span className="min-w-0 truncate text-orange-300">{file.name}</span>
+                <span className="shrink-0 text-xs text-white/45">{formatSize(file.size)}</span>
+              </a>
+            ))}
+          </div>
         </div>
       )}
 

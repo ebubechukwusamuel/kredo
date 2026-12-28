@@ -3,6 +3,7 @@
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
+import { fileType, MAX_FILES, MAX_STORED_BYTES_PER_USER, MAX_TOTAL_BYTES } from "@/lib/files"
 import { confirmedTotal, covers } from "@/lib/payments"
 import { revalidatePath } from "next/cache"
 import { sendEmail, newRequestEmail, deliveryEmail, finalPaymentReminderEmail, getBaseUrl } from "@/lib/email"
@@ -31,6 +32,21 @@ export async function submitProjectRequest(slug: string, formData: FormData) {
 
   if (!clientName || !projectType || (user.budgetMode === "required" && !budget) || !description || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clientEmail)) {
     return { success: false, error: "Please fill in every field marked with *." }
+  }
+
+  const files = user.fileMode === "off" ? [] : formData.getAll("files").filter((f): f is File => typeof f !== "string" && f.size > 0)
+  const totalBytes = files.reduce((sum, f) => sum + f.size, 0)
+  if (user.fileMode === "required" && !files.length) {
+    return { success: false, error: "Please add at least one document or image." }
+  }
+  if (files.length > MAX_FILES || totalBytes > MAX_TOTAL_BYTES || files.some((f) => !fileType(f.name))) {
+    return { success: false, error: "Please attach up to 4 supported files, 4 MB in total." }
+  }
+  if (files.length) {
+    const stored = await prisma.requestFile.aggregate({ where: { request: { userId: user.id } }, _sum: { size: true } })
+    if ((stored._sum.size ?? 0) + totalBytes > MAX_STORED_BYTES_PER_USER) {
+      return { success: false, error: "Files cannot be received right now. Please remove them and share a link instead." }
+    }
   }
 
   // Stops a double tap or a script from filling the inbox
@@ -65,8 +81,18 @@ export async function submitProjectRequest(slug: string, formData: FormData) {
     })
   }
 
+  const attachments = await Promise.all(
+    files.map(async (file) => ({
+      name: file.name.slice(-150),
+      type: fileType(file.name),
+      size: file.size,
+      data: new Uint8Array(await file.arrayBuffer()),
+    })),
+  )
+
   const request = await prisma.projectRequest.create({
     data: {
+      files: { create: attachments },
       userId: user.id,
       clientName,
       clientEmail,

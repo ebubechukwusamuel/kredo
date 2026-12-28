@@ -26,6 +26,7 @@ type User = {
   extraQuestion: string | null
   budgetMode: string
   budgetOptions: string | null
+  fileMode: string
 }
 
 export function OnboardingForm({ user }: { user: User }) {
