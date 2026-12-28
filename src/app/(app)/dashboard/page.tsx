@@ -1,385 +1,262 @@
 import Link from "next/link"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
-import { formatMoney, formatTotals } from "@/lib/money"
+import { formatMoney } from "@/lib/money"
 import { userCurrency } from "@/lib/currency"
-import {
-  ArrowRight,
-  DollarSign,
-  Receipt,
-  FileText,
-  Users,
-  Briefcase,
-  TrendingUp,
-  Clock,
-  Wallet,
-  Play,
-  CheckCircle,
-} from "lucide-react"
+import { confirmedTotal } from "@/lib/payments"
+import { ArrowUpRight, Play } from "lucide-react"
+import { InvoiceTiles, type TileInvoice } from "@/components/dashboard/invoice-tiles"
 
-const statusStyles: Record<string, string> = {
-  DRAFT: "bg-white/5 text-gray-400 border border-white/10",
-  SENT: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
-  PAID: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
-  OVERDUE: "bg-red-500/10 text-red-400 border border-red-500/20",
-  PARTIAL: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
-  CANCELLED: "bg-white/5 text-gray-400 border border-white/10",
+type Money = { amount: number; currency: string; date: Date }
+
+const monthKey = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth()
+const dayLabel = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
+
+function hours(seconds: number) {
+  const h = Math.floor(seconds / 3600)
+  const m = Math.floor((seconds % 3600) / 60)
+  return h ? `${h}h ${m}m` : `${m}m`
 }
 
-function formatDuration(seconds: number) {
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor((seconds % 3600) / 60)
-  if (hours === 0) return `${minutes}m`
-  if (minutes === 0) return `${hours}h`
-  return `${hours}h ${minutes}m`
+// Big figure in the user's currency; anything in other currencies is listed underneath
+function split(rows: { amount: number; currency: string }[], main: string) {
+  const totals = new Map<string, number>()
+  for (const r of rows) totals.set(r.currency, (totals.get(r.currency) ?? 0) + r.amount)
+  const first = totals.has(main) || totals.size === 0 ? main : [...totals.keys()][0]
+  const others = [...totals].filter(([c]) => c !== first).map(([c, a]) => formatMoney(a, c))
+  return { code: first, value: totals.get(first) ?? 0, others }
+}
+
+const compact = (n: number) => new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 }).format(n)
+
+function Sparkline({ points, color, label }: { points: number[]; color: string; label: string }) {
+  const max = Math.max(...points, 1)
+  const xy = points.map((p, i) => [6 + (i * 188) / (points.length - 1), 62 - (p / max) * 46] as const)
+  const line = xy.map(([x, y], i) => {
+    if (i === 0) return `M${x} ${y}`
+    const [px, py] = xy[i - 1]
+    const mid = (px + x) / 2
+    return `C${mid} ${py} ${mid} ${y} ${x} ${y}`
+  }).join(" ")
+  const [lx, ly] = xy[xy.length - 1]
+  return (
+    <div className="relative my-3 min-h-[70px] flex-1" role="img" aria-label={label}>
+      <svg viewBox="0 0 200 70" preserveAspectRatio="none" className="absolute inset-0 h-full w-full overflow-visible">
+        <path d={line} fill="none" stroke={color} strokeWidth="2.5" vectorEffect="non-scaling-stroke" strokeLinecap="round" />
+      </svg>
+      <span className="absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-[#2a2b30]" style={{ left: `${lx / 2}%`, top: `${(ly / 70) * 100}%`, background: color }} />
+      <span className="absolute right-0 rounded-full px-2 py-0.5 text-[10px] font-bold text-black" style={{ top: `calc(${(ly / 70) * 100}% - 26px)`, background: color }}>
+        {compact(points[points.length - 1])} this month
+      </span>
+    </div>
+  )
 }
 
 export default async function DashboardPage() {
   const session = await auth()
-  const userId = session?.user?.id
-  const currency = await userCurrency(userId!)
-  const name = session?.user?.name || session?.user?.email
+  const userId = session!.user!.id!
+  const currency = await userCurrency(userId)
+  const now = new Date()
 
-  const [
-    clientCount,
-    proposalCount,
-    invoiceCount,
-    projectCount,
-    paidTotal,
-    pendingTotal,
-    recentInvoices,
-    timeSum,
-    expenseSum,
-    activeTimer,
-  ] = await Promise.all([
-    prisma.client.count({ where: { userId } }),
-    prisma.proposal.count({ where: { userId } }),
-    prisma.invoice.count({ where: { userId } }),
-    prisma.project.count({ where: { userId } }),
-    prisma.invoice.groupBy({
-      by: ["currency"],
-      where: { userId, status: "PAID" },
-      _sum: { total: true },
-    }),
-    prisma.invoice.groupBy({
-      by: ["currency"],
-      where: { userId, status: { in: ["SENT", "OVERDUE", "PARTIAL"] } },
-      _sum: { total: true },
-    }),
+  const [invoices, expenses, projects, timeEntries, clientCount, projectCount, proposalCount, requestCount, activeTimer] = await Promise.all([
     prisma.invoice.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
-      take: 5,
-      include: { client: { select: { name: true } } },
+      include: { client: { select: { name: true } }, payments: { select: { status: true, amount: true, confirmedAt: true, date: true } } },
     }),
-    prisma.timeEntry.aggregate({
-      where: { userId, billable: true },
-      _sum: { duration: true },
-    }),
-    prisma.expense.aggregate({
-      where: { userId },
-      _sum: { amount: true },
-    }),
-    prisma.timeEntry.findFirst({
-      where: { userId, endedAt: null },
-      include: { project: { select: { name: true } } },
-    }),
+    prisma.expense.findMany({ where: { userId }, select: { amount: true, currency: true, date: true } }),
+    prisma.project.findMany({ where: { userId, deadline: { not: null }, status: { in: ["ACTIVE", "ON_HOLD"] } }, select: { id: true, name: true, deadline: true } }),
+    prisma.timeEntry.findMany({ where: { userId, date: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) } }, select: { duration: true, billable: true } }),
+    prisma.client.count({ where: { userId } }),
+    prisma.project.count({ where: { userId } }),
+    prisma.proposal.count({ where: { userId } }),
+    prisma.projectRequest.count({ where: { userId, status: "PENDING" } }),
+    prisma.timeEntry.findFirst({ where: { userId, endedAt: null }, include: { project: { select: { name: true } } } }),
   ])
 
-  const hasData = clientCount > 0 || proposalCount > 0 || invoiceCount > 0 || projectCount > 0
-  const totalLoggedTime = timeSum._sum.duration ?? 0
-  const totalExpenses = expenseSum._sum.amount ?? 0
+  const received: Money[] = []
+  const owed: Money[] = []
+  const tiles: TileInvoice[] = []
+  const due: { date: Date; title: string; href: string }[] = []
 
-  const stats = [
-    {
-      icon: Users,
-      label: "Clients",
-      value: clientCount,
-      href: "/clients",
-      glowColor: "group-hover:shadow-[0_0_30px_rgba(59,130,246,0.2)]",
-      iconColor: "text-blue-400",
-    },
-    {
-      icon: Briefcase,
-      label: "Projects",
-      value: projectCount,
-      href: "/projects",
-      glowColor: "group-hover:shadow-[0_0_30px_rgba(139,92,246,0.2)]",
-      iconColor: "text-violet-400",
-    },
-    {
-      icon: FileText,
-      label: "Proposals",
-      value: proposalCount,
-      href: "/proposals",
-      glowColor: "group-hover:shadow-[0_0_30px_rgba(245,158,11,0.2)]",
-      iconColor: "text-amber-400",
-    },
-    {
-      icon: TrendingUp,
-      label: "Revenue",
-      value: formatTotals(paidTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency),
-      href: "/invoices",
-      sub: pendingTotal.length ? `${formatTotals(pendingTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency)} pending` : null,
-      glowColor: "group-hover:shadow-[0_0_30px_rgba(47,91,255,0.2)]",
-      iconColor: "text-blue-400",
-    },
+  for (const inv of invoices) {
+    const paidSoFar = confirmedTotal(inv.payments)
+    for (const p of inv.payments) {
+      if (p.status === "CONFIRMED") received.push({ amount: p.amount, currency: inv.currency, date: p.confirmedAt ?? p.date })
+    }
+    // Invoices marked paid without a payment record still count
+    if (inv.status === "PAID" && paidSoFar === 0) received.push({ amount: inv.total, currency: inv.currency, date: inv.paidAt ?? inv.updatedAt })
+
+    const unpaid = ["SENT", "VIEWED", "PARTIAL", "OVERDUE"].includes(inv.status)
+    const balance = Math.max(inv.total - paidSoFar, 0)
+    if (unpaid && balance > 0) {
+      owed.push({ amount: balance, currency: inv.currency, date: inv.createdAt })
+      if (inv.dueDate) due.push({ date: inv.dueDate, title: `${inv.number} due, ${inv.client.name}`, href: `/invoices/${inv.id}` })
+    }
+    const late = unpaid && inv.dueDate && inv.dueDate < now
+    const status = late ? "OVERDUE" : inv.status
+    const words: Record<string, string> = { DRAFT: "Draft", SENT: "Sent", VIEWED: "Seen by client", PARTIAL: "Part paid", PAID: "Paid", OVERDUE: "Overdue", CANCELLED: "Cancelled" }
+    tiles.push({
+      id: inv.id,
+      number: inv.number,
+      client: inv.client.name,
+      amount: formatMoney(inv.total, inv.currency),
+      status,
+      group: inv.status === "PAID" ? "paid" : unpaid ? "unpaid" : "other",
+      note: unpaid && inv.dueDate ? `${words[status]}, due ${dayLabel(inv.dueDate)}` : words[status],
+    })
+  }
+  for (const p of projects) due.push({ date: p.deadline!, title: `${p.name} deadline`, href: `/projects/${p.id}` })
+
+  const thisMonth = monthKey(now)
+  const series = (rows: Money[], code: string) =>
+    Array.from({ length: 6 }, (_, i) => rows.filter((r) => r.currency === code && monthKey(r.date) === thisMonth - 5 + i).reduce((s, r) => s + r.amount, 0))
+
+  const cost: Money[] = expenses
+  const columns = [
+    { title: "Money in", rows: received, color: "#FFB800", href: "/invoices", foot: "Confirmed payments" },
+    { title: "Still owed", rows: owed, color: "#FF7A5C", href: "/invoices", foot: "By date invoiced" },
+    { title: "Money out", rows: cost, color: "#7C9BFF", href: "/expenses", foot: "Expenses" },
+  ].map((c) => {
+    const total = split(c.rows, currency)
+    return { ...c, total, points: series(c.rows, total.code) }
+  })
+
+  const inMain = split(received, currency)
+  const owedMain = owed.filter((r) => r.currency === inMain.code).reduce((s, r) => s + r.amount, 0)
+  const collected = inMain.value + owedMain > 0 ? Math.round((inMain.value / (inMain.value + owedMain)) * 100) : 0
+
+  const worked = timeEntries.reduce((s, t) => s + t.duration, 0)
+  const billable = timeEntries.filter((t) => t.billable).reduce((s, t) => s + t.duration, 0)
+
+  // Calendar for the current month, weeks starting on Sunday
+  const year = now.getUTCFullYear()
+  const month = now.getUTCMonth()
+  const lead = new Date(Date.UTC(year, month, 1)).getUTCDay()
+  const days = new Date(Date.UTC(year, month + 1, 0)).getUTCDate()
+  const cells = Math.ceil((lead + days) / 7) * 7
+  const marked = new Set(due.filter((d) => d.date.getUTCFullYear() === year && d.date.getUTCMonth() === month).map((d) => d.date.getUTCDate()))
+  const today = new Date(Date.UTC(year, month, now.getUTCDate()))
+  const upcoming = due.filter((d) => d.date >= today).sort((a, b) => +a.date - +b.date).slice(0, 3)
+
+  const counts = [
+    { label: "Clients", value: clientCount, href: "/clients" },
+    { label: "Projects", value: projectCount, href: "/projects" },
+    { label: "Proposals", value: proposalCount, href: "/proposals" },
+    { label: "New requests", value: requestCount, href: "/requests" },
   ]
+  const ring = 2 * Math.PI * 46
 
   return (
-    <div className="relative mx-auto max-w-5xl space-y-8 pb-12">
-      {/* Background Glows */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
-        <div className="absolute -top-[20%] -right-[10%] w-[500px] h-[500px] rounded-full bg-blue-600/10 blur-[120px]" />
-        <div className="absolute top-[20%] -left-[10%] w-[400px] h-[400px] rounded-full bg-blue-500/5 blur-[100px]" />
-      </div>
-
-      {/* Greeting */}
-      <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#09090B]/60 backdrop-blur-xl p-8 shadow-2xl">
-        <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-blue-500/15 to-blue-500/5 blur-3xl rounded-full" />
-        <h1 className="relative z-10 font-heading text-3xl font-bold tracking-tight text-[#FAFAFA]">
-          Good to see you, {name?.split(" ")[0] || "there"}
-        </h1>
-        <p className="relative z-10 mt-2 text-sm text-[#A1A1AA]">
-          {hasData
-            ? "Here's a snapshot of your business status."
-            : "Let's get your business set up. Add your first client to get started."}
-        </p>
-      </div>
-
-      {!hasData ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/10 bg-[#09090B]/40 backdrop-blur-md px-6 py-20 text-center">
-          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blue-500/10 border border-blue-500/20 shadow-[0_0_30px_rgba(47,91,255,0.2)]">
-            <Users className="h-8 w-8 text-blue-400" />
-          </div>
-          <h2 className="font-heading text-xl font-semibold text-[#FAFAFA]">Welcome to Kredo</h2>
-          <p className="mt-2 max-w-md text-sm text-[#A1A1AA]">
-            Start by adding a client. Then send a proposal, track your time, and invoice
-            them when the work is done. Everything connects.
-          </p>
-          <Link
-            href="/clients/new"
-            className="mt-8 inline-flex h-11 items-center gap-2 rounded-lg bg-gradient-to-b from-white to-white/80 px-6 text-sm font-medium text-black transition-all hover:bg-white shadow-lg"
-          >
-            Add your first client
-          </Link>
+    <div className="mx-auto max-w-6xl space-y-4">
+      {clientCount === 0 && (
+        <div className="tile flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-sm text-white/80">Add your first client, then you can send proposals and invoices.</p>
+          <Link href="/clients/new" className="rounded-full bg-[#2F5BFF] px-5 py-2.5 text-sm font-semibold text-white">Add your first client</Link>
         </div>
-      ) : (
-        <>
-          {/* Stats Grid */}
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {stats.map((s, i) => {
-              const Icon = s.icon
+      )}
+
+      <div className="grid gap-4 lg:grid-cols-3">
+        <section className="tile flex flex-col p-5 lg:col-span-2">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h1 className="text-lg font-bold text-white">Money</h1>
+            <span className="rounded-full bg-white/[0.07] px-4 py-2 text-xs font-semibold text-white/70">Last 6 months</span>
+          </div>
+          <div className="grid flex-1 gap-5 sm:grid-cols-3">
+            {columns.map((c) => (
+              <Link key={c.title} href={c.href} className="group flex min-w-0 flex-col">
+                <p className="flex items-center justify-between text-sm font-semibold text-white/80">
+                  {c.title}
+                  <ArrowUpRight className="h-4 w-4 text-white/35 group-hover:text-white" />
+                </p>
+                <Sparkline points={c.points} color={c.color} label={`${c.title} by month, last six months`} />
+                <p className="break-words text-2xl font-extrabold tracking-tight text-white 2xl:text-3xl">{formatMoney(c.total.value, c.total.code)}</p>
+                <p className="mt-1 text-xs text-white/45">{c.total.others.length ? `Also ${c.total.others.join(", ")}` : c.foot}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="rounded-[22px] bg-[#2F5BFF] p-5 text-white">
+          <div className="mb-3 flex items-end justify-between">
+            <h2 className="text-lg font-bold">Due dates</h2>
+            <p className="text-sm font-semibold text-white/80">{now.toLocaleDateString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" })}</p>
+          </div>
+          <div className="md:flex md:items-start md:gap-5 lg:block">
+          <div className="mx-auto grid w-full max-w-sm shrink-0 grid-cols-7 gap-y-1.5 text-center text-[11px]">
+            {["S", "M", "T", "W", "T", "F", "S"].map((d, i) => <span key={i} className="font-semibold text-white/60">{d}</span>)}
+            {Array.from({ length: cells }, (_, i) => {
+              const d = new Date(Date.UTC(year, month, i - lead + 1))
+              const n = d.getUTCDate()
+              const inMonth = d.getUTCMonth() === month
+              const isToday = inMonth && n === now.getUTCDate()
               return (
-                <Link
-                  key={s.label}
-                  href={s.href}
-                  className={`animate-scale-in group relative overflow-hidden rounded-2xl border border-white/10 bg-[#09090B]/60 backdrop-blur-md p-6 transition-all duration-300 hover:-translate-y-1 hover:border-white/20 ${s.glowColor}`}
-                  style={{ animationDelay: `${i * 80}ms`, animationFillMode: "backwards" }}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/5 border border-white/10">
-                      <Icon className={`h-6 w-6 ${s.iconColor}`} />
-                    </div>
-                    <ArrowRight className="h-5 w-5 text-white/30 transition-all duration-300 group-hover:text-white/80 group-hover:translate-x-1" />
-                  </div>
-                  <div className="mt-6">
-                    <p className="text-3xl font-bold tracking-tight text-[#FAFAFA]">{s.value}</p>
-                    <p className="mt-1 text-sm font-medium text-[#A1A1AA]">
-                      {s.label}
-                      {s.sub && (
-                        <span className="ml-2 inline-block rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-400 border border-amber-500/20">
-                          {s.sub}
-                        </span>
-                      )}
-                    </p>
-                  </div>
-                </Link>
+                <span key={i} aria-current={isToday ? "date" : undefined} className={`relative mx-auto flex h-8 w-8 items-center justify-center rounded-full font-semibold ${!inMonth ? "border border-dashed border-white/30 text-white/40" : isToday ? "bg-[#FFB800] text-black" : "bg-black/25"}`}>
+                  {n}
+                  {inMonth && marked.has(n) && <span className="absolute -bottom-0.5 h-2 w-2 rounded-full bg-[#FF5A36] ring-2 ring-[#2F5BFF]" />}
+                </span>
               )
             })}
           </div>
+          <div className="mt-4 min-w-0 flex-1 space-y-1.5 md:mt-0 lg:mt-4">
+            {upcoming.length === 0 && <p className="text-xs text-white/75">Nothing due. Invoice due dates and project deadlines show here.</p>}
+            {upcoming.map((u) => (
+              <Link key={u.href + u.title} href={u.href} className="flex items-center justify-between gap-2 rounded-xl bg-black/20 px-3 py-2 text-xs font-semibold hover:bg-black/30">
+                <span className="truncate">{u.title}</span>
+                <span className="shrink-0 text-white/75">{dayLabel(u.date)}</span>
+              </Link>
+            ))}
+          </div>
+          </div>
+        </section>
+      </div>
 
-          <div className="grid gap-8 lg:grid-cols-3">
-            {/* Recent Invoices */}
-            <div className="lg:col-span-2 space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="font-heading text-xl font-semibold text-[#FAFAFA]">Recent Invoices</h2>
-                <Link
-                  href="/invoices"
-                  className="group flex items-center gap-1 text-sm font-medium text-blue-400 transition-colors hover:text-blue-300"
-                >
-                  View all
-                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
-                </Link>
-              </div>
-
-              {recentInvoices.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl border border-white/10 bg-[#09090B]/60 backdrop-blur-md px-6 py-16 text-center">
-                  <FileText className="mb-4 h-10 w-10 text-white/20" />
-                  <p className="text-sm text-[#A1A1AA]">No invoices yet</p>
-                  <Link
-                    href="/invoices/new"
-                    className="mt-4 inline-flex items-center justify-center rounded-lg bg-white/5 px-4 py-2 text-sm font-medium text-white border border-white/10 transition-all hover:bg-white/10"
-                  >
-                    Create your first invoice
-                  </Link>
-                </div>
-              ) : (
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#09090B]/60 backdrop-blur-md">
-                  {recentInvoices.map((inv, i) => (
-                    <Link
-                      key={inv.id}
-                      href={`/invoices/${inv.id}`}
-                      className="animate-fade-in-up flex items-center justify-between gap-3 px-4 py-4 sm:px-6 sm:py-5 transition-colors hover:bg-white/5 border-b border-white/10 last:border-b-0"
-                      style={{ animationDelay: `${i * 60}ms`, animationFillMode: "backwards" }}
-                    >
-                      <div className="flex min-w-0 items-center gap-3 sm:gap-5">
-                        <div className="hidden h-10 w-10 sm:flex items-center justify-center rounded-full bg-white/5 border border-white/10">
-                          <Receipt className="h-5 w-5 text-white/50" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold text-[#FAFAFA]">{inv.number}</p>
-                          <p className="text-xs text-[#A1A1AA] mt-0.5">
-                            {inv.client.name}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-5">
-                        <span className="text-sm font-semibold text-[#FAFAFA]">
-                          {formatMoney(inv.total, inv.currency)}
-                        </span>
-                        <span
-                          className={`inline-flex items-center rounded-full px-3 py-1 text-[10px] uppercase font-bold tracking-wider ${
-                            statusStyles[inv.status] || "bg-white/5 text-gray-400 border border-white/10"
-                          }`}
-                        >
-                          {inv.status}
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Quick actions & Work logs */}
-            <div className="space-y-8">
-              {/* Quick Actions */}
-              <div className="rounded-2xl border border-white/10 bg-[#09090B]/60 backdrop-blur-md p-6">
-                <h2 className="font-heading text-lg font-semibold text-[#FAFAFA]">Quick Actions</h2>
-                <div className="mt-5 flex flex-col gap-3">
-                  <Link
-                    href="/clients/new"
-                    className="animate-fade-in-up group flex items-center gap-4 rounded-xl border border-white/5 bg-white/5 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-white/10 hover:border-white/20"
-                    style={{ animationDelay: "0ms", animationFillMode: "backwards" }}
-                  >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
-                      <Users className="h-4 w-4" />
-                    </div>
-                    New client
-                  </Link>
-                  <Link
-                    href="/proposals/new"
-                    className="animate-fade-in-up group flex items-center gap-4 rounded-xl border border-white/5 bg-white/5 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-white/10 hover:border-white/20"
-                    style={{ animationDelay: "60ms", animationFillMode: "backwards" }}
-                  >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
-                      <FileText className="h-4 w-4" />
-                    </div>
-                    New proposal
-                  </Link>
-                  <Link
-                    href="/invoices/new"
-                    className="animate-fade-in-up group flex items-center gap-4 rounded-xl border border-white/5 bg-white/5 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-white/10 hover:border-white/20"
-                    style={{ animationDelay: "120ms", animationFillMode: "backwards" }}
-                  >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
-                      <DollarSign className="h-4 w-4" />
-                    </div>
-                    New invoice
-                  </Link>
-                  <Link
-                    href="/time"
-                    className="animate-fade-in-up group flex items-center gap-4 rounded-xl border border-white/5 bg-white/5 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-white/10 hover:border-white/20"
-                    style={{ animationDelay: "180ms", animationFillMode: "backwards" }}
-                  >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
-                      <Clock className="h-4 w-4" />
-                    </div>
-                    Track time
-                  </Link>
-                </div>
-              </div>
-
-              {/* Time & Expense Tracker Widget */}
-              <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#09090B]/60 backdrop-blur-md p-6">
-                <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-blue-500/10 blur-2xl rounded-full" />
-                
-                {/* Active Timer Display */}
-                {activeTimer ? (
-                  <div className="mb-6 pb-6 border-b border-white/10">
-                    <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-semibold text-blue-400 uppercase tracking-wider flex items-center gap-2">
-                        <span className="flex h-2 w-2 rounded-full bg-blue-500 animate-ping" />
-                        Timer Running
-                      </span>
-                      <Link href="/time" className="text-xs text-[#A1A1AA] hover:text-white underline">
-                        Manage
-                      </Link>
-                    </div>
-                    <div className="flex justify-between items-start bg-white/5 rounded-xl p-3 border border-white/5">
-                      <div className="space-y-1">
-                        <p className="text-sm font-semibold text-white">
-                          {activeTimer.project?.name || "General Work"}
-                        </p>
-                        <p className="text-xs text-[#A1A1AA] line-clamp-1">
-                          {activeTimer.description || "Active session"}
-                        </p>
-                      </div>
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/25">
-                        <Play className="h-3.5 w-3.5 fill-blue-400" />
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="mb-6 pb-6 border-b border-white/10">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-[#71717A] uppercase tracking-wider flex items-center gap-2">
-                        <span className="flex h-2 w-2 rounded-full bg-neutral-600" />
-                        No Active Timer
-                      </span>
-                      <Link href="/time" className="text-xs text-blue-400 hover:text-blue-300 font-medium">
-                        Start
-                      </Link>
-                    </div>
-                  </div>
-                )}
-
-                {/* Work Logged and Expenses summaries */}
-                <h3 className="font-heading text-sm font-semibold text-[#FAFAFA] flex items-center gap-2 mb-4">
-                  <Wallet className="h-4 w-4 text-blue-400" />
-                  Business Metrics
-                </h3>
-                
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-[#A1A1AA]">Billable Hours Logged</span>
-                    <span className="text-[#FAFAFA] font-mono font-semibold">
-                      {formatDuration(totalLoggedTime)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between items-center text-xs">
-                    <span className="text-[#A1A1AA]">Total Expenses</span>
-                    <span className="text-[#FAFAFA] font-mono font-semibold">
-                      {formatMoney(totalExpenses, currency)}
-                    </span>
-                  </div>
-                </div>
-              </div>
+      <div className="grid gap-4 md:grid-cols-3">
+        <section className="tile flex flex-col items-center p-5">
+          <h2 className="self-start text-lg font-bold text-white">Collected</h2>
+          <div className="relative mt-2 h-36 w-36">
+            <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90">
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#1f2024" strokeWidth="11" />
+              <circle cx="55" cy="55" r="46" fill="none" stroke="#FFB800" strokeWidth="11" strokeLinecap="round" strokeDasharray={`${(collected / 100) * ring} ${ring}`} opacity={collected ? 1 : 0} />
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <span className="text-3xl font-extrabold text-white">{collected}%</span>
+              <span className="text-[11px] text-white/50">of money billed</span>
             </div>
           </div>
-        </>
-      )}
+        </section>
+
+        <section className="tile flex flex-col justify-between gap-4 p-5">
+          <div>
+            <h2 className="text-lg font-bold text-white">Time this month</h2>
+            <p className="mt-2 text-3xl font-extrabold text-white">{hours(worked)}</p>
+          </div>
+          <div>
+            <div className="mb-2 flex justify-between text-xs text-white/55">
+              <span>Billable</span>
+              <span>{hours(billable)}</span>
+            </div>
+            <div className="h-3 overflow-hidden rounded-full bg-[#1f2024]">
+              <div className="h-full rounded-full bg-[#2F5BFF]" style={{ width: worked ? `${(billable / worked) * 100}%` : 0 }} />
+            </div>
+          </div>
+          <Link href="/time" className="flex items-center justify-between gap-2 rounded-2xl bg-[#1f2024] px-4 py-3 text-sm font-semibold text-white">
+            <span className="truncate">{activeTimer ? `Timer running: ${activeTimer.project?.name ?? "General work"}` : "Start a timer"}</span>
+            <Play className={`h-4 w-4 shrink-0 ${activeTimer ? "fill-[#FFB800] text-[#FFB800]" : ""}`} />
+          </Link>
+        </section>
+
+        <section className="grid grid-cols-2 gap-3">
+          {counts.map((c) => (
+            <Link key={c.label} href={c.href} className="tile flex min-h-[104px] flex-col justify-between p-4 hover:bg-[#32333a]">
+              <span className="text-xs font-semibold text-white/55">{c.label}</span>
+              <span className="text-3xl font-extrabold text-white">{c.value}</span>
+            </Link>
+          ))}
+        </section>
+      </div>
+
+      <InvoiceTiles invoices={tiles} />
     </div>
   )
 }

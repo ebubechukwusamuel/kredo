@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db"
 import { Providers } from "@/components/providers"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
+import { BottomBar } from "@/components/layout/bottom-bar"
 
 export default async function AppLayout({
   children,
@@ -21,29 +22,23 @@ export default async function AppLayout({
     redirect("/onboarding")
   }
 
+  const pendingRequests = await prisma.projectRequest.count({ where: { userId: session.user.id, status: "PENDING" } })
+
   return (
     <Providers>
-      <div className="flex h-dvh overflow-hidden bg-transparent">
-        <div className="no-print hidden lg:block">
+      <div className="app-shell flex h-dvh overflow-hidden">
+        <div className="no-print hidden shrink-0 py-2.5 pl-2.5 md:block sm:py-4 sm:pl-4">
           <Sidebar />
         </div>
-        <div className="flex flex-1 flex-col min-w-0">
+        <div className="flex min-w-0 flex-1 flex-col">
           <div className="no-print">
-            <Header />
+            <Header pendingRequests={pendingRequests} />
           </div>
           <main className="flex-1 overflow-auto">
-            <div className="relative min-h-full">
-              <div
-                className="pointer-events-none absolute inset-0 -z-10"
-                style={{
-                  background:
-                    "radial-gradient(ellipse at 70% 0%, rgba(47,91,255,0.08) 0%, transparent 48%), radial-gradient(ellipse at 0% 80%, rgba(79,123,255,0.06) 0%, transparent 48%)",
-                }}
-              />
-              <div className="px-4 py-6 animate-fade-in-up sm:px-6 lg:px-8 lg:py-8">{children}</div>
-            </div>
+            <div className="animate-fade-in px-4 pb-32 pt-4 sm:px-5 md:pb-8 md:pl-2">{children}</div>
           </main>
         </div>
+        <BottomBar pendingRequests={pendingRequests} />
       </div>
     </Providers>
   )

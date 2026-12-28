@@ -1,18 +1,15 @@
 "use client"
 
-import { useState } from "react"
 import { useSession, signOut } from "next-auth/react"
 import * as Avatar from "@radix-ui/react-avatar"
-import * as Dialog from "@radix-ui/react-dialog"
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu"
 import {
   LogOut,
   Settings,
   ChevronDown,
   Bell,
-  Menu,
   Plus,
-  X,
+  Search,
   Users,
   FileText,
   Receipt,
@@ -20,7 +17,6 @@ import {
 } from "lucide-react"
 import Link from "next/link"
 import { KredoLogo } from "@/components/kredo-logo"
-import { NavigationLinks, SettingsLink } from "./sidebar"
 
 const quickActions = [
   { href: "/clients/new", label: "Client", icon: Users },
@@ -29,65 +25,41 @@ const quickActions = [
   { href: "/time", label: "Track time", icon: Clock },
 ]
 
-export function Header() {
+export function Header({ pendingRequests }: { pendingRequests: number }) {
   const { data: session } = useSession()
-  const [mobileOpen, setMobileOpen] = useState(false)
   const initials = (session?.user?.name || session?.user?.email || "U")
     .charAt(0)
     .toUpperCase()
 
   return (
-    <header className="app-header relative z-40 mx-2.5 mt-2.5 flex min-h-16 items-center justify-between gap-3 rounded-full border border-white/10 bg-[#181a21] pl-3 pr-2.5 sm:mx-5 sm:mt-4 sm:pl-6 sm:pr-3">
-      <div className="flex items-center gap-3 lg:hidden">
-        <Dialog.Root open={mobileOpen} onOpenChange={setMobileOpen}>
-          <Dialog.Trigger asChild>
-            <button
-              aria-label="Open navigation"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/75 transition-all hover:bg-white/[0.09] hover:text-white"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-          </Dialog.Trigger>
-          <Dialog.Portal>
-            <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
-            <Dialog.Content className="fixed inset-y-0 left-0 z-50 flex w-[min(86vw,22rem)] flex-col border-r border-white/10 bg-[#0B0D16] p-4 shadow-2xl outline-none">
-              <div className="mb-6 flex items-center justify-between">
-                <KredoLogo />
-                <Dialog.Close asChild>
-                  <button
-                    aria-label="Close navigation"
-                    className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/[0.05] text-white/65 hover:bg-white/[0.08] hover:text-white"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </Dialog.Close>
-              </div>
-              <NavigationLinks onNavigate={() => setMobileOpen(false)} />
-              <div className="mt-5 border-t border-white/[0.08] pt-4">
-                <SettingsLink onNavigate={() => setMobileOpen(false)} />
-              </div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog.Root>
-        <KredoLogo tagline={false} />
-      </div>
-
-      <div className="hidden min-w-0 lg:block">
-        <p className="text-xs font-semibold uppercase tracking-[0.22em] text-blue-200/35">
-          Workspace
-        </p>
-        <p className="mt-0.5 text-sm text-white/58">
-          Manage clients, projects, billing, and time from one place.
-        </p>
+    <header className="app-header relative z-40 mx-2.5 mt-2.5 md:ml-1 flex min-h-16 items-center justify-between gap-3 rounded-full border border-white/10 bg-[#101113] pl-3 pr-2.5 sm:mx-5 sm:mt-4 sm:pl-6 sm:pr-3">
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="md:hidden">
+          <KredoLogo tagline={false} />
+        </span>
+        <div className="hidden min-w-0 md:block">
+          <p className="truncate text-[17px] font-bold leading-tight text-white">
+            Hello{session?.user?.name ? `, ${session.user.name.split(" ")[0]}` : ""}
+          </p>
+          <p className="truncate text-xs text-white/50">Here is how your work is going.</p>
+        </div>
       </div>
 
       {session?.user && (
-        <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <form action="/search" role="search" className="hidden h-10 items-center gap-2 rounded-full bg-white/[0.06] px-4 focus-within:ring-2 focus-within:ring-[#2F5BFF] lg:flex">
+            <Search className="h-4 w-4 text-white/45" />
+            <input name="q" type="search" aria-label="Search" placeholder="Search clients, invoices" className="header-search" />
+          </form>
+          <Link href="/search" aria-label="Search" className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/70 lg:hidden">
+            <Search className="h-4 w-4" />
+          </Link>
+
           <DropdownMenu.Root>
-            <DropdownMenu.Trigger className="hidden h-10 items-center gap-2 rounded-full border border-blue-400/20 bg-blue-500/10 px-4 text-sm font-semibold text-blue-100 outline-none transition-all hover:bg-blue-500/15 sm:flex">
+            <DropdownMenu.Trigger className="hidden h-10 items-center gap-2 rounded-full bg-[#2F5BFF] px-4 text-sm font-semibold text-white outline-none transition-all hover:bg-[#4F7BFF] md:flex">
               <Plus className="h-4 w-4" />
               New
-              <ChevronDown className="h-3.5 w-3.5 text-blue-100/50" />
+              <ChevronDown className="h-3.5 w-3.5 text-white/70" />
             </DropdownMenu.Trigger>
 
             <DropdownMenu.Portal>
@@ -114,16 +86,14 @@ export function Header() {
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
 
-          <button
-            aria-label="Notifications"
-            className="group relative flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/55 transition-all hover:bg-white/[0.09] hover:text-white hover:border-blue-400/20"
+          <Link
+            href="/requests"
+            aria-label={pendingRequests ? `${pendingRequests} new project requests` : "Project requests"}
+            className="relative hidden h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/70 hover:text-white sm:flex"
           >
-            <Bell className="h-4 w-4 transition-transform duration-300 group-hover:scale-110 group-hover:text-blue-300" />
-            <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-blue-400 opacity-75" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-blue-500" />
-            </span>
-          </button>
+            <Bell className="h-4 w-4" />
+            {pendingRequests > 0 && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[#FF5A36]" />}
+          </Link>
 
           <DropdownMenu.Root>
             <DropdownMenu.Trigger className="flex h-10 items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.05] px-2.5 outline-none transition-all hover:border-white/18 hover:bg-white/[0.09] sm:px-3">
