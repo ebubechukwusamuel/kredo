@@ -8,10 +8,12 @@ import { Button } from "@/components/ui/button"
 import { InvoiceActions } from "@/components/forms/invoice-actions"
 import { ConfirmPaymentButton } from "@/components/forms/confirm-payment-button"
 import { ArrowLeft, Calendar, DollarSign, Receipt } from "lucide-react"
-import { PrintPdfButton } from "@/components/print-pdf-button"
 import QRCode from "qrcode"
-import { PrintDocument, PrintInvoiceBody } from "@/components/print-document"
+import { DesignPicker } from "@/components/invoice/design-picker"
+import { DEFAULT_TERMS } from "@/lib/invoice-templates"
 import { confirmedTotal } from "@/lib/payments"
+
+const longDate = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
 
 const statusLabels: Record<string, string> = {
   DRAFT: "Draft",
@@ -51,6 +53,7 @@ export default async function InvoiceDetailPage(
       brandName: true,
       brandColor: true,
       logoUrl: true,
+      invoiceTemplate: true,
       bankName: true,
       bankAccountName: true,
       bankAccountNumber: true,
@@ -278,35 +281,33 @@ export default async function InvoiceDetailPage(
           invoiceId={invoice.id}
           status={invoice.status}
         />
-        <PrintPdfButton />
       </div>
 
-      <PrintDocument
-        kind="Invoice"
-        reference={invoice.number}
-        date={(invoice.issuedDate || invoice.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-        color={brandColor}
-        logoUrl={user?.logoUrl}
-        from={{ name: brandName, lines: [user?.company, user?.email, user?.phone, user?.address] }}
-        to={{ name: invoice.client.name, lines: [invoice.client.company, invoice.client.email, invoice.client.phone, invoice.client.address] }}
-      >
-        <PrintInvoiceBody
-          items={invoice.items}
-          currency={invoice.currency}
-          subtotal={invoice.amount}
-          tax={invoice.tax}
-          total={invoice.total}
-          paid={confirmedTotal(invoice.payments)}
-          bank={{ name: user?.bankName, accountName: user?.bankAccountName, accountNumber: user?.bankAccountNumber }}
-          notes={invoice.notes}
-          terms={invoice.terms}
+      <section className="app-panel rounded-2xl p-4 sm:p-5">
+        <h2 className="no-print mb-3 font-heading text-base font-bold text-white">Invoice design</h2>
+        <DesignPicker
+          invoiceId={invoice.id}
+          template={invoice.template || user?.invoiceTemplate || "classic"}
+          color={invoice.color || brandColor}
+          qr={qrDataUrl}
+          data={{
+            number: invoice.number,
+            date: longDate(invoice.issuedDate || invoice.createdAt),
+            due: invoice.dueDate ? longDate(invoice.dueDate) : null,
+            currency: invoice.currency,
+            items: invoice.items.map((i) => ({ description: i.description, quantity: i.quantity, rate: i.rate, amount: i.amount })),
+            subtotal: invoice.amount,
+            tax: invoice.tax,
+            total: invoice.total,
+            paid: confirmedTotal(invoice.payments),
+            notes: invoice.notes,
+            terms: invoice.terms || DEFAULT_TERMS,
+            from: { name: brandName, logoUrl: user?.logoUrl ?? null, company: user?.company ?? "", email: user?.email ?? "", phone: user?.phone ?? "", address: user?.address ?? "" },
+            to: { name: invoice.client.name, company: invoice.client.company ?? "", email: invoice.client.email ?? "", phone: invoice.client.phone ?? "", address: invoice.client.address ?? "" },
+            bank: { name: user?.bankName ?? null, accountName: user?.bankAccountName ?? null, accountNumber: user?.bankAccountNumber ?? null },
+          }}
         />
-        <div style={{ marginTop: 18, breakInside: "avoid" }}>
-          <div style={{ fontSize: 10, color: "#6b6b6b", marginBottom: 4 }}>Scan to view and pay online</div>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={qrDataUrl} alt="QR code for online payment" style={{ width: 96, height: 96 }} />
-        </div>
-      </PrintDocument>
+      </section>
     </div>
   )
 }

@@ -9,7 +9,6 @@ export function BrandForm({
 }: {
   user: {
     brandName: string | null
-    brandColor: string
     logoUrl: string | null
     slug: string | null
     bankName: string | null
@@ -161,21 +160,6 @@ export function BrandForm({
             placeholder="Your Studio Name"
             className="flex h-10 w-full rounded-lg border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           />
-        </div>
-        <div className="space-y-2">
-          <label htmlFor="brandColor" className="text-sm font-medium">
-            Brand color
-          </label>
-          <div className="flex items-center gap-3">
-            <input
-              id="brandColor"
-              name="brandColor"
-              type="color"
-              defaultValue={user.brandColor}
-              className="h-10 w-10 cursor-pointer rounded-lg border border-input bg-background p-1"
-            />
-            <span className="text-sm text-muted-foreground">{user.brandColor}</span>
-          </div>
         </div>
       </div>
 

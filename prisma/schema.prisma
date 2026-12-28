@@ -58,6 +58,7 @@ model User {
   brandName       String?
   brandColor      String    @default("#2F5BFF")
   logoUrl         String?
+  invoiceTemplate String    @default("classic")
   bankName        String?
   bankAccountName String?
   bankAccountNumber String?
@@ -198,6 +199,9 @@ model Invoice {
   tax        Float         @default(0)
   total      Float
   currency   String        @default("USD")
+  // Own look for this invoice; empty means the owner's default
+  template   String?
+  color      String?
   dueDate    DateTime?
   issuedDate DateTime?
   paidAt     DateTime?

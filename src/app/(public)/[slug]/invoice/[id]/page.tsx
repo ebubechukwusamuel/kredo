@@ -59,6 +59,8 @@ export default async function InvoicePaymentPage(
         paid,
         awaitingConfirmation: invoice.payments.some((p) => p.status === "PENDING"),
         issuedOn: (invoice.issuedDate || invoice.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+        dueOn: invoice.dueDate ? invoice.dueDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : null,
+        template: invoice.template || user.invoiceTemplate,
       }}
       client={{
         name: clientData.name,
@@ -69,7 +71,7 @@ export default async function InvoicePaymentPage(
       }}
       freelancer={{
         name: user.brandName || user.name || "Freelancer",
-        brandColor: user.brandColor || "#2F5BFF",
+        brandColor: invoice.color || user.brandColor || "#2F5BFF",
         logoUrl: user.logoUrl,
         bankName: user.bankName,
         bankAccountName: user.bankAccountName,

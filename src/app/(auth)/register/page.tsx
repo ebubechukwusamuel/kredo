@@ -3,9 +3,7 @@
 import { useState } from "react"
 import { signIn } from "next-auth/react"
 import { useRouter } from "next/navigation"
-import Link from "next/link"
-import { KredoLogo } from "@/components/kredo-logo"
-import "../../landing.css"
+import { AuthShell, Field } from "@/components/auth/auth-shell"
 
 export default function RegisterPage() {
   const router = useRouter()
@@ -59,104 +57,28 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="kredo-landing flex min-h-screen items-center justify-center px-4 relative overflow-hidden">
-      {/* Glow Effects */}
-      <div className="glow-container">
-        <div className="glow-red opacity-40"></div>
-        <div className="glow-orange opacity-50" style={{ transform: "translateY(-100px)" }}></div>
-      </div>
-
-      <div className="w-full max-w-sm relative z-10 p-8 rounded-2xl bg-[#09090B]/60 backdrop-blur-xl border border-white/10 shadow-2xl">
-        <div className="mb-8 text-center">
-          <KredoLogo href="/" tagline={false} className="mb-6 justify-center" />
-          <h1 className="mt-6 text-2xl font-bold tracking-tight text-[#FAFAFA]">
-            Create your account
-          </h1>
-          <p className="mt-2 text-sm text-[#A1A1AA]">
-            Start managing your freelance business
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium text-[#FAFAFA]">
-              Full name
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              required
-              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
-              placeholder="Jane Doe"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-[#FAFAFA]">
-              Email
-            </label>
-            <input
-              id="email"
-              name="email"
-              ref={(el) => {
-                // carried over from the box in the home page footer
-                const given = el && new URLSearchParams(window.location.search).get("email")
-                if (el && given && !el.value) el.value = given
-              }}
-              type="email"
-              required
-              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
-              placeholder="you@example.com"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="password" className="text-sm font-medium text-[#FAFAFA]">
-              Password
-            </label>
-            <input
-              id="password"
-              name="password"
-              type="password"
-              required
-              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
-              placeholder="Create a password"
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label htmlFor="confirmPassword" className="text-sm font-medium text-[#FAFAFA]">
-              Confirm password
-            </label>
-            <input
-              id="confirmPassword"
-              name="confirmPassword"
-              type="password"
-              required
-              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
-              placeholder="Confirm your password"
-            />
-          </div>
-
-          {error && <p className="text-sm text-red-400">{error}</p>}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-gradient-to-br from-[#2F5BFF] to-[#4F7BFF] px-5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50 mt-4 shadow-md"
-          >
-            {loading ? "Creating account..." : "Create account"}
-          </button>
-        </form>
-
-        <p className="mt-6 text-center text-sm text-[#A1A1AA]">
-          Already have an account?{" "}
-          <Link href="/login" className="font-medium text-blue-400 underline-offset-4 hover:underline">
-            Sign in
-          </Link>
-        </p>
-      </div>
-    </div>
+    <AuthShell mode="register" title="Create account">
+      <form onSubmit={handleSubmit}>
+        <Field id="name" name="name" type="text" label="Full name" autoComplete="name" />
+        <Field
+          id="email"
+          name="email"
+          type="email"
+          label="Email"
+          autoComplete="email"
+          ref={(el) => {
+            // carried over from the box in the home page footer
+            const given = el && new URLSearchParams(window.location.search).get("email")
+            if (el && given && !el.value) el.value = given
+          }}
+        />
+        <Field id="password" name="password" type="password" label="Password" autoComplete="new-password" />
+        <Field id="confirmPassword" name="confirmPassword" type="password" label="Confirm password" autoComplete="new-password" />
+        {error && <p role="alert" className="au-error">{error}</p>}
+        <button type="submit" disabled={loading} className="au-primary">
+          {loading ? "Creating account..." : "Create account"}
+        </button>
+      </form>
+    </AuthShell>
   )
 }

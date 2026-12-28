@@ -4,13 +4,8 @@ import { formatMoney } from "@/lib/money"
 import { useState, useRef } from "react"
 import { Clock, Copy, Printer } from "lucide-react"
 import { KredoMark, KredoWordmark } from "@/components/kredo-logo"
-import { PrintDocument, PrintInvoiceBody } from "@/components/print-document"
-
-const DEFAULT_TERMS = `1. Payment: 50% deposit is required to begin work. The remaining 50% is due upon delivery.
-2. Timeline: Project delivery timeline begins after deposit confirmation.
-3. Revisions: Up to 3 rounds of revisions are included. Additional revisions will be billed separately.
-4. Cancellation: If cancelled after work has begun, the deposit is non-refundable.
-5. Ownership: Full ownership and rights transfer upon final payment.`
+import { InvoiceDocument } from "@/components/invoice/invoice-document"
+import { DEFAULT_TERMS, type InvoiceData } from "@/lib/invoice-templates"
 
 interface ClientPaymentPageProps {
   invoice: {
@@ -34,6 +29,8 @@ interface ClientPaymentPageProps {
     paid: number
     awaitingConfirmation: boolean
     issuedOn: string
+    dueOn: string | null
+    template: string
   }
   client: {
     name: string
@@ -69,6 +66,23 @@ export function ClientPaymentPage({
   const [copied, setCopied] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
   const color = freelancer.brandColor
+
+  const data: InvoiceData = {
+    number: invoice.number,
+    date: invoice.issuedOn,
+    due: invoice.dueOn,
+    currency: invoice.currency,
+    items: invoice.items,
+    subtotal: invoice.amount,
+    tax: invoice.tax,
+    total: invoice.total,
+    paid: invoice.paid,
+    notes: invoice.notes,
+    terms: invoice.terms || DEFAULT_TERMS,
+    from: { name: freelancer.name, logoUrl: freelancer.logoUrl, company: freelancer.company, email: freelancer.email, phone: freelancer.phone, address: freelancer.address },
+    to: client,
+    bank: { name: freelancer.bankName, accountName: freelancer.bankAccountName, accountNumber: freelancer.bankAccountNumber },
+  }
 
   const isFullyPaid = invoice.status === "PAID"
   const showDeposit = !invoice.depositPaid && !isFullyPaid
@@ -533,27 +547,9 @@ export function ClientPaymentPage({
         }
       `}</style>
 
-      <PrintDocument
-        kind="Invoice"
-        reference={invoice.number}
-        date={invoice.issuedOn}
-        color={color}
-        logoUrl={freelancer.logoUrl}
-        from={{ name: freelancer.name, lines: [freelancer.company, freelancer.email, freelancer.phone, freelancer.address] }}
-        to={{ name: client.name, lines: [client.company, client.email, client.phone, client.address] }}
-      >
-        <PrintInvoiceBody
-          items={invoice.items}
-          currency={invoice.currency}
-          subtotal={invoice.amount}
-          tax={invoice.tax}
-          total={invoice.total}
-          paid={invoice.paid}
-          bank={{ name: freelancer.bankName, accountName: freelancer.bankAccountName, accountNumber: freelancer.bankAccountNumber }}
-          notes={invoice.notes}
-          terms={invoice.terms || DEFAULT_TERMS}
-        />
-      </PrintDocument>
+      <div className="print-only inv-print">
+        <InvoiceDocument data={data} template={invoice.template} color={color} />
+      </div>
 
       <div ref={printRef} className="kp-wrap no-print">
         <div className="kp-container">
@@ -564,92 +560,17 @@ export function ClientPaymentPage({
             </button>
           </div>
 
-          <div className="kp-card">
-            <div className="kp-header">
-              <div className="kp-header-left">
-                {freelancer.logoUrl ? (
-                  <img src={freelancer.logoUrl} alt="" style={{ height: "40px", marginBottom: "12px", display: "block" }} />
-                ) : (
-                  <div className="kp-header-name" style={{ color }}>
-                    {freelancer.name}
-                  </div>
-                )}
-                {freelancer.logoUrl && <div className="kp-header-sub">{freelancer.name}</div>}
-              </div>
-              <div className="kp-header-right">
-                <div className="kp-header-label">Invoice</div>
-                <div className="kp-header-number">{invoice.number}</div>
-                <div className="kp-header-date">{invoice.issuedOn}</div>
-              </div>
-            </div>
+          <div style={{ borderRadius: 16, overflow: "hidden", marginBottom: 16 }}>
+            <InvoiceDocument data={data} template={invoice.template} color={color} />
+          </div>
 
-            <div className="kp-addresses">
-              <div className="kp-address-block">
-                <div className="kp-address-label">From</div>
-                <div className="kp-address-name">{freelancer.name}</div>
-                {freelancer.company && <div className="kp-address-line" style={{ color: "rgba(255,255,255,0.4)" }}>{freelancer.company}</div>}
-                <div className="kp-address-line">{freelancer.email}</div>
-                {freelancer.phone && <div className="kp-address-line">{freelancer.phone}</div>}
-                {freelancer.address && <div className="kp-address-line" style={{ marginTop: "2px" }}>{freelancer.address}</div>}
+          <div className="kp-card" style={{ paddingTop: 24 }}>
+            {!isFullyPaid && (
+              <div className="kp-totals-deposit" style={{ margin: "0 24px 20px", borderTop: 0 }}>
+                <span className="kp-deposit-label" style={{ color: showFinal ? "#22c55e" : "#FAFAFA" }}>{showFinal ? "Deposit paid" : "Deposit (50%)"}</span>
+                <span className="kp-deposit-value" style={{ color: showFinal ? "#22c55e" : "#FAFAFA" }}>{formatCurrency(invoice.depositAmount, invoice.currency)}</span>
               </div>
-              <div className="kp-address-block">
-                <div className="kp-address-label">Bill To</div>
-                <div className="kp-address-name">{client.name}</div>
-                {client.company && <div className="kp-address-line" style={{ color: "rgba(255,255,255,0.4)" }}>{client.company}</div>}
-                <div className="kp-address-line">{client.email}</div>
-                {client.phone && <div className="kp-address-line">{client.phone}</div>}
-                {client.address && <div className="kp-address-line" style={{ marginTop: "2px" }}>{client.address}</div>}
-              </div>
-            </div>
-
-            <div className="kp-body">
-              <table className="kp-table">
-                <thead>
-                  <tr>
-                    <th>Description</th>
-                    <th>Qty</th>
-                    <th>Rate</th>
-                    <th>Amount</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {invoice.items.map((item, i) => (
-                    <tr key={i}>
-                      <td>{item.description}</td>
-                      <td>{item.quantity}</td>
-                      <td>{formatCurrency(item.rate, invoice.currency)}</td>
-                      <td>{formatCurrency(item.amount, invoice.currency)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-
-              <div className="kp-totals-wrap">
-                <div className="kp-totals">
-                  <div className="kp-totals-row">
-                    <span className="kp-totals-label">Total</span>
-                    <span className="kp-totals-value">{formatCurrency(invoice.total, invoice.currency)}</span>
-                  </div>
-                  {isFullyPaid ? (
-                    <div className="kp-totals-deposit">
-                      <span className="kp-deposit-label" style={{ color }}>Status</span>
-                      <span className="kp-deposit-value" style={{ color }}>Paid in full</span>
-                    </div>
-                  ) : showFinal ? (
-                    <div className="kp-totals-deposit">
-                      <span className="kp-deposit-label" style={{ color: "#22c55e" }}>Deposit paid</span>
-                      <span className="kp-deposit-value" style={{ color: "#22c55e" }}>{formatCurrency(invoice.depositAmount, invoice.currency)}</span>
-                    </div>
-                  ) : (
-                    <div className="kp-totals-deposit">
-                      <span className="kp-deposit-label" style={{ color }}>Deposit (50%)</span>
-                      <span className="kp-deposit-value" style={{ color }}>{formatCurrency(invoice.depositAmount, invoice.currency)}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
+            )}
             {isFullyPaid ? (
               <div className="kp-bank-section" style={{ borderStyle: "solid", borderColor: "#22c55e40" }}>
                 <div style={{ textAlign: "center", padding: "8px 0" }}>
@@ -705,13 +626,6 @@ export function ClientPaymentPage({
               </div>
             )}
           </div>
-
-          {(invoice.terms || DEFAULT_TERMS) && (
-            <div className="kp-terms">
-              <div className="kp-terms-label">Terms &amp; Conditions</div>
-              <div className="kp-terms-text">{invoice.terms || DEFAULT_TERMS}</div>
-            </div>
-          )}
 
           <div className="kp-footer">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>

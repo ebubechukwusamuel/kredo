@@ -10,7 +10,6 @@ export async function updateBranding(formData: FormData) {
   if (!session?.user?.id) throw new Error("Not authenticated")
 
   const brandName = formData.get("brandName") as string
-  const brandColor = formData.get("brandColor") as string
   const logoUrl = formData.get("logoUrl") as string
   const slug = toSlug((formData.get("slug") as string) || "")
   const bankName = formData.get("bankName") as string
@@ -30,7 +29,7 @@ export async function updateBranding(formData: FormData) {
 
   await prisma.user.update({
     where: { id: session.user.id },
-    data: { brandName, brandColor, logoUrl, slug: slug || null, bankName, bankAccountName, bankAccountNumber },
+    data: { brandName, logoUrl, slug: slug || null, bankName, bankAccountName, bankAccountNumber },
   })
 
   revalidatePath("/settings")

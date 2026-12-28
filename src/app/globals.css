@@ -518,3 +518,16 @@ input.header-search:not([type="checkbox"]):not([type="radio"]) {
 }
 
 .tile { border-radius: 22px; background: #2a2b30; }
+
+/* ---- Invoice design picker ---- */
+.design-strip { display: flex; gap: 12px; overflow-x: auto; padding: 4px 4px 10px; scroll-snap-type: x proximity; }
+.design-thumb { display: flex; flex-shrink: 0; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: rgba(255,255,255,0.65); scroll-snap-align: start; }
+.design-thumb-page { position: relative; display: block; width: 111px; height: 154px; overflow: hidden; border-radius: 10px; background: #fff; border: 2px solid transparent; }
+.design-thumb-scale { display: block; width: 794px; transform: scale(0.14); transform-origin: top left; pointer-events: none; }
+.design-thumb-scale .inv-wrap { width: 794px; }
+.design-thumb[aria-pressed="true"] { color: #fff; }
+.design-thumb[aria-pressed="true"] .design-thumb-page { border-color: #4F7BFF; box-shadow: 0 0 0 3px rgba(79,123,255,0.35); }
+.design-thumb-check { position: absolute; right: 6px; top: 6px; display: flex; height: 22px; width: 22px; align-items: center; justify-content: center; border-radius: 50%; background: #2F5BFF; color: #fff; }
+.design-preview { border-radius: 18px; overflow: hidden; }
+.design-preview .inv-wrap { max-width: 794px; }
+input.design-color { width: 26px; height: 26px; min-height: 0; padding: 0; border: 0; background: transparent; cursor: pointer; }
