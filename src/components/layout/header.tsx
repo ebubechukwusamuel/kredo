@@ -136,10 +136,10 @@ export function Header() {
                   </Avatar.Fallback>
                 )}
               </Avatar.Root>
-              <span className="text-sm font-medium text-white/80">
+              <span className="hidden text-sm font-medium text-white/80 sm:inline">
                 {session.user.name?.split(" ")[0] || session.user.email}
               </span>
-              <ChevronDown className="h-3.5 w-3.5 text-white/30" />
+              <ChevronDown className="hidden h-3.5 w-3.5 text-white/30 sm:block" />
             </DropdownMenu.Trigger>
 
             <DropdownMenu.Portal>
