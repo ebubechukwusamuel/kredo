@@ -12,8 +12,8 @@ export default async function NewExpensePage() {
       <div className="page-header">
         <div>
           <div className="page-kicker">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/10">
-              <Wallet className="h-3.5 w-3.5 text-orange-300" />
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10">
+              <Wallet className="h-3.5 w-3.5 text-blue-300" />
             </span>
             Finance
           </div>

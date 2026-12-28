@@ -92,7 +92,7 @@ export async function createInvoice(formData: FormData) {
 
   if (user && invoice.client?.email) {
     const brandName = user.brandName || user.name || "Freelancer"
-    const brandColor = user.brandColor || "#e85d3a"
+    const brandColor = user.brandColor || "#2F5BFF"
     const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kredo-gray.vercel.app"
     const paymentLink = `${siteUrl}/${user.slug || "freelancer"}/invoice/${invoice.id}`
     const depositAmount = invoice.depositAmount || invoice.total * 0.5
@@ -183,7 +183,7 @@ export async function updateInvoiceStatus(
 
       if (user) {
         const brandName = user.brandName || user.name || "Freelancer"
-        const brandColor = user.brandColor || "#e85d3a"
+        const brandColor = user.brandColor || "#2F5BFF"
         const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kredo-gray.vercel.app"
         const paymentLink = `${siteUrl}/${user.slug || "freelancer"}/invoice/${invoice.id}`
         const depositAmount = invoice.depositAmount || invoice.total * 0.5
@@ -304,7 +304,7 @@ export async function confirmPayment(paymentId: string) {
   // Send receipt email to client
   if (invoice.client?.email) {
     const brandName = invoice.user.brandName || invoice.user.name || "Freelancer"
-    const brandColor = invoice.user.brandColor || "#e85d3a"
+    const brandColor = invoice.user.brandColor || "#2F5BFF"
     const balanceRemaining = Math.max(invoice.total - paidSoFar, 0)
 
     try {

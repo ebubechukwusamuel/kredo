@@ -36,7 +36,7 @@ export default async function ClientDetailPage(
         </Button>
         <div>
           <div className="page-kicker">
-            <Users className="h-3.5 w-3.5 text-orange-300" />
+            <Users className="h-3.5 w-3.5 text-blue-300" />
             Client Profile
           </div>
           <h1 className="page-title mt-3">
@@ -51,14 +51,14 @@ export default async function ClientDetailPage(
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="metric-card">
           <div className="flex items-center gap-2 text-sm text-white/55">
-            <FileText className="h-4 w-4 text-orange-300" />
+            <FileText className="h-4 w-4 text-blue-300" />
             Proposals
           </div>
           <p className="mt-2 text-3xl font-bold text-white">{proposalCount}</p>
         </div>
         <div className="metric-card">
           <div className="flex items-center gap-2 text-sm text-white/55">
-            <Receipt className="h-4 w-4 text-orange-300" />
+            <Receipt className="h-4 w-4 text-blue-300" />
             Invoices
           </div>
           <p className="mt-2 text-3xl font-bold text-white">{invoiceCount}</p>

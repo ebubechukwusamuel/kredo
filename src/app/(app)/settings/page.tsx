@@ -21,7 +21,7 @@ export default async function SettingsPage() {
     <div className="page-shell page-stack max-w-4xl">
       {/* Ambient glow */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-[10%] right-[0%] h-[300px] w-[300px] rounded-full bg-red-600/6 blur-[100px]" />
+        <div className="absolute -top-[10%] right-[0%] h-[300px] w-[300px] rounded-full bg-blue-600/6 blur-[100px]" />
       </div>
 
       {/* Page Header */}
@@ -57,8 +57,8 @@ export default async function SettingsPage() {
       {/* Brand & Payments Section */}
       <section className="app-panel overflow-hidden rounded-2xl">
         <div className="flex items-center gap-3 border-b border-white/[0.06] px-6 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500/10 border border-orange-500/20">
-            <Palette className="h-4 w-4 text-orange-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-500/20">
+            <Palette className="h-4 w-4 text-blue-400" />
           </div>
           <div>
             <h2 className="font-heading text-sm font-semibold text-white">Brand & Payments</h2>
@@ -87,8 +87,8 @@ export default async function SettingsPage() {
       {user.password && (
         <section className="app-panel overflow-hidden rounded-2xl">
           <div className="flex items-center gap-3 border-b border-white/[0.06] px-6 py-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-500/10 border border-red-500/20">
-              <Lock className="h-4 w-4 text-red-400" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-500/20">
+              <Lock className="h-4 w-4 text-blue-400" />
             </div>
             <div>
               <h2 className="font-heading text-sm font-semibold text-white">Password</h2>

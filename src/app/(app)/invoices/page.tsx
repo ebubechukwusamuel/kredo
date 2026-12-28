@@ -10,7 +10,7 @@ const statusConfig: Record<string, { label: string; dot: string; className: stri
   DRAFT:     { label: "Draft",     dot: "bg-white/30",       className: "bg-white/5 text-white/40 border border-white/10" },
   SENT:      { label: "Sent",      dot: "bg-blue-400",       className: "bg-blue-500/10 text-blue-400 border border-blue-500/20" },
   VIEWED:    { label: "Viewed",    dot: "bg-violet-400",     className: "bg-violet-500/10 text-violet-400 border border-violet-500/20" },
-  PARTIAL:   { label: "Partial",   dot: "bg-orange-400",     className: "bg-orange-500/10 text-orange-400 border border-orange-500/20" },
+  PARTIAL:   { label: "Partial",   dot: "bg-amber-400",     className: "bg-amber-500/10 text-amber-400 border border-amber-500/20" },
   PAID:      { label: "Paid",      dot: "bg-emerald-400",    className: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" },
   OVERDUE:   { label: "Overdue",   dot: "bg-red-500 animate-pulse", className: "bg-red-500/10 text-red-400 border border-red-500/20" },
   CANCELLED: { label: "Cancelled", dot: "bg-white/20",       className: "bg-white/5 text-white/30 border border-white/10" },
@@ -46,7 +46,7 @@ export default async function InvoicesPage() {
       {/* Ambient glow */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute -top-[5%] right-[10%] h-[350px] w-[350px] rounded-full bg-emerald-600/6 blur-[100px]" />
-        <div className="absolute top-[40%] -left-[5%] h-[250px] w-[250px] rounded-full bg-red-600/5 blur-[80px]" />
+        <div className="absolute top-[40%] -left-[5%] h-[250px] w-[250px] rounded-full bg-blue-600/5 blur-[80px]" />
       </div>
 
       {/* Page Header */}
@@ -80,12 +80,12 @@ export default async function InvoicesPage() {
             </div>
             <p className="break-words text-2xl font-bold text-emerald-400">{formatTotals(paidTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency)}</p>
           </div>
-          <div className="rounded-2xl border border-orange-500/15 bg-orange-500/5 px-5 py-4">
+          <div className="rounded-2xl border border-amber-500/15 bg-amber-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
-              <Clock className="h-4 w-4 text-orange-400" />
-              <p className="text-xs font-semibold text-orange-400/70 uppercase tracking-wider">Pending</p>
+              <Clock className="h-4 w-4 text-amber-400" />
+              <p className="text-xs font-semibold text-amber-400/70 uppercase tracking-wider">Pending</p>
             </div>
-            <p className="break-words text-2xl font-bold text-orange-400">{formatTotals(pendingTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency)}</p>
+            <p className="break-words text-2xl font-bold text-amber-400">{formatTotals(pendingTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency)}</p>
           </div>
           <div className="rounded-2xl border border-white/8 bg-white/[0.03] px-5 py-4">
             <div className="flex items-center gap-2 mb-2">

@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { KredoBloom } from "@/components/kredo-bloom"
 import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
@@ -26,7 +27,7 @@ const statusStyles: Record<string, string> = {
   DRAFT: "border border-white/10 bg-white/5 text-white/45",
   SENT: "border border-blue-500/20 bg-blue-500/10 text-blue-300",
   VIEWED: "border border-yellow-500/20 bg-yellow-500/10 text-yellow-300",
-  PARTIAL: "border border-orange-500/20 bg-orange-500/10 text-orange-300",
+  PARTIAL: "border border-blue-500/20 bg-blue-500/10 text-blue-300",
   PAID: "border border-emerald-500/20 bg-emerald-500/10 text-emerald-300",
   OVERDUE: "border border-red-500/20 bg-red-500/10 text-red-300",
   CANCELLED: "border border-white/10 bg-white/5 text-white/45",
@@ -69,7 +70,7 @@ export default async function InvoiceDetailPage(
   if (!invoice) notFound()
 
   const brandName = user?.brandName || user?.name || "Freelancer"
-  const brandColor = user?.brandColor || "#e85d3a"
+  const brandColor = user?.brandColor || "#2F5BFF"
 
   const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kredo-gray.vercel.app"
   const paymentUrl = `${siteUrl}/${user?.slug || "freelancer"}/invoice/${id}`
@@ -101,7 +102,7 @@ export default async function InvoiceDetailPage(
               For{" "}
               <Link
                 href={`/clients/${invoice.client.id}`}
-                className="font-semibold text-orange-300 underline-offset-4 hover:underline"
+                className="font-semibold text-blue-300 underline-offset-4 hover:underline"
               >
                 {invoice.client.name}
               </Link>
@@ -111,10 +112,22 @@ export default async function InvoiceDetailPage(
         </div>
       </div>
 
+      {invoice.status === "PAID" && (
+        <div className="app-panel flex items-center gap-4 rounded-2xl p-4">
+          <div className="shrink-0">
+            <KredoBloom size={56} />
+          </div>
+          <div>
+            <p className="font-heading text-base font-bold text-white">You&apos;ve been paid</p>
+            <p className="text-sm text-white/55">{formatMoney(invoice.total, invoice.currency)} received in full.</p>
+          </div>
+        </div>
+      )}
+
       <div className="grid gap-4 md:grid-cols-4">
         <div className="metric-card">
           <p className="flex items-center gap-2 text-xs font-bold text-white/42 uppercase tracking-wider">
-            <DollarSign className="h-4 w-4 text-orange-300" />
+            <DollarSign className="h-4 w-4 text-blue-300" />
             Total
           </p>
           <p className="mt-2 text-2xl font-bold text-white">
@@ -123,7 +136,7 @@ export default async function InvoiceDetailPage(
         </div>
         <div className="metric-card">
           <p className="flex items-center gap-2 text-xs font-bold text-white/42 uppercase tracking-wider">
-            <Receipt className="h-4 w-4 text-orange-300" />
+            <Receipt className="h-4 w-4 text-blue-300" />
             Subtotal
           </p>
           <p className="mt-2 text-lg font-bold text-white">
@@ -140,7 +153,7 @@ export default async function InvoiceDetailPage(
         </div>
         <div className="metric-card">
           <p className="flex items-center gap-2 text-xs font-bold text-white/42 uppercase tracking-wider">
-            <Calendar className="h-4 w-4 text-orange-300" />
+            <Calendar className="h-4 w-4 text-blue-300" />
             Due Date
           </p>
           <p className="mt-2 text-sm font-semibold text-white">

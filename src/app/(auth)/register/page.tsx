@@ -87,7 +87,7 @@ export default function RegisterPage() {
               name="name"
               type="text"
               required
-              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 focus-visible:border-orange-500"
+              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
               placeholder="Jane Doe"
             />
           </div>
@@ -101,7 +101,7 @@ export default function RegisterPage() {
               name="email"
               type="email"
               required
-              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 focus-visible:border-orange-500"
+              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
               placeholder="you@example.com"
             />
           </div>
@@ -115,7 +115,7 @@ export default function RegisterPage() {
               name="password"
               type="password"
               required
-              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 focus-visible:border-orange-500"
+              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
               placeholder="Create a password"
             />
           </div>
@@ -129,7 +129,7 @@ export default function RegisterPage() {
               name="confirmPassword"
               type="password"
               required
-              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-orange-500 focus-visible:border-orange-500"
+              className="flex h-10 w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white shadow-sm transition-colors placeholder:text-white/30 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-blue-500 focus-visible:border-blue-500"
               placeholder="Confirm your password"
             />
           </div>
@@ -139,7 +139,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-gradient-to-br from-[#EF4444] to-[#F97316] px-5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50 mt-4 shadow-md"
+            className="inline-flex h-10 w-full items-center justify-center rounded-lg bg-gradient-to-br from-[#2F5BFF] to-[#4F7BFF] px-5 text-sm font-semibold text-white transition-all hover:brightness-110 disabled:opacity-50 mt-4 shadow-md"
           >
             {loading ? "Creating account..." : "Create account"}
           </button>
@@ -147,7 +147,7 @@ export default function RegisterPage() {
 
         <p className="mt-6 text-center text-sm text-[#A1A1AA]">
           Already have an account?{" "}
-          <Link href="/login" className="font-medium text-orange-400 underline-offset-4 hover:underline">
+          <Link href="/login" className="font-medium text-blue-400 underline-offset-4 hover:underline">
             Sign in
           </Link>
         </p>

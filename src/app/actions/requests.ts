@@ -176,7 +176,7 @@ export async function submitDelivery(requestId: string, deliveryLink: string) {
 
   try {
     const brandName = req.user.brandName || req.user.name || "Freelancer"
-    const brandColor = req.user.brandColor || "#e85d3a"
+    const brandColor = req.user.brandColor || "#2F5BFF"
 
     const { subject, html } = deliveryEmail({
       clientName: req.clientName,
@@ -194,7 +194,7 @@ export async function submitDelivery(requestId: string, deliveryLink: string) {
   if (req.invoice && req.invoice.depositPaid && !covers(confirmedTotal(req.invoice.payments), req.invoice.total)) {
     try {
       const brandName = req.user.brandName || req.user.name || "Freelancer"
-      const brandColor = req.user.brandColor || "#e85d3a"
+      const brandColor = req.user.brandColor || "#2F5BFF"
       const slug = req.user.slug || "freelancer"
       const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kredo-gray.vercel.app"
       const paymentLink = `${siteUrl}/${slug}/invoice/${req.invoice.id}`

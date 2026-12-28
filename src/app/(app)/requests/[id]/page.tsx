@@ -57,7 +57,7 @@ export default async function RequestDetailPage(
         </Link>
         <div>
           <div className="page-kicker">
-            <Inbox className="h-3.5 w-3.5 text-orange-300" />
+            <Inbox className="h-3.5 w-3.5 text-blue-300" />
             Request Detail
           </div>
           <h1 className="page-title mt-3">
@@ -90,7 +90,7 @@ export default async function RequestDetailPage(
             <Mail className="h-4 w-4 text-white/42" />
             <a
               href={`mailto:${req.clientEmail}`}
-              className="text-orange-300 hover:underline"
+              className="text-blue-300 hover:underline"
             >
               {req.clientEmail}
             </a>
@@ -162,7 +162,7 @@ export default async function RequestDetailPage(
           <div className="mt-3 space-y-2">
             {req.files.map((file) => (
               <a key={file.id} href={`/api/files/${file.id}`} download className="flex items-center justify-between gap-3 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm hover:bg-white/[0.07]">
-                <span className="min-w-0 truncate text-orange-300">{file.name}</span>
+                <span className="min-w-0 truncate text-blue-300">{file.name}</span>
                 <span className="shrink-0 text-xs text-white/45">{formatSize(file.size)}</span>
               </a>
             ))}
@@ -181,7 +181,7 @@ export default async function RequestDetailPage(
             {req.referenceUrls.split("\n").filter(Boolean).map((line, i) => {
               const link = toWebLink(line)
               return link ? (
-                <a key={i} href={link} target="_blank" rel="noopener noreferrer" className="block break-all text-sm text-orange-300 hover:underline">
+                <a key={i} href={link} target="_blank" rel="noopener noreferrer" className="block break-all text-sm text-blue-300 hover:underline">
                   {line.trim()}
                 </a>
               ) : (
@@ -212,7 +212,7 @@ export default async function RequestDetailPage(
               <span className="text-white/45">Invoice #</span>
               <Link
                 href={`/invoices/${req.invoice.id}`}
-                className="font-medium text-orange-300 hover:underline"
+                className="font-medium text-blue-300 hover:underline"
               >
                 {req.invoice.number}
               </Link>
@@ -256,7 +256,7 @@ export default async function RequestDetailPage(
                 href={req.deliveryLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-orange-300 hover:underline"
+                className="text-blue-300 hover:underline"
               >
                 {req.deliveryLink}
               </a>

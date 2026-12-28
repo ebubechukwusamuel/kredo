@@ -22,7 +22,7 @@ const statusStyles: Record<string, string> = {
   SENT: "bg-blue-500/10 text-blue-400 border border-blue-500/20",
   PAID: "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20",
   OVERDUE: "bg-red-500/10 text-red-400 border border-red-500/20",
-  PARTIAL: "bg-orange-500/10 text-orange-400 border border-orange-500/20",
+  PARTIAL: "bg-amber-500/10 text-amber-400 border border-amber-500/20",
   CANCELLED: "bg-white/5 text-gray-400 border border-white/10",
 }
 
@@ -121,8 +121,8 @@ export default async function DashboardPage() {
       value: formatTotals(paidTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency),
       href: "/invoices",
       sub: pendingTotal.length ? `${formatTotals(pendingTotal.map((r) => ({ currency: r.currency, amount: r._sum.total ?? 0 })), currency)} pending` : null,
-      glowColor: "group-hover:shadow-[0_0_30px_rgba(239,68,68,0.2)]",
-      iconColor: "text-red-400",
+      glowColor: "group-hover:shadow-[0_0_30px_rgba(47,91,255,0.2)]",
+      iconColor: "text-blue-400",
     },
   ]
 
@@ -130,13 +130,13 @@ export default async function DashboardPage() {
     <div className="relative mx-auto max-w-5xl space-y-8 pb-12">
       {/* Background Glows */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none -z-10">
-        <div className="absolute -top-[20%] -right-[10%] w-[500px] h-[500px] rounded-full bg-red-600/10 blur-[120px]" />
-        <div className="absolute top-[20%] -left-[10%] w-[400px] h-[400px] rounded-full bg-orange-500/5 blur-[100px]" />
+        <div className="absolute -top-[20%] -right-[10%] w-[500px] h-[500px] rounded-full bg-blue-600/10 blur-[120px]" />
+        <div className="absolute top-[20%] -left-[10%] w-[400px] h-[400px] rounded-full bg-blue-500/5 blur-[100px]" />
       </div>
 
       {/* Greeting */}
       <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#09090B]/60 backdrop-blur-xl p-8 shadow-2xl">
-        <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-red-500/15 to-orange-500/5 blur-3xl rounded-full" />
+        <div className="absolute right-0 top-0 w-64 h-64 bg-gradient-to-br from-blue-500/15 to-blue-500/5 blur-3xl rounded-full" />
         <h1 className="relative z-10 font-heading text-3xl font-bold tracking-tight text-[#FAFAFA]">
           Good to see you, {name?.split(" ")[0] || "there"}
         </h1>
@@ -149,8 +149,8 @@ export default async function DashboardPage() {
 
       {!hasData ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-white/10 bg-[#09090B]/40 backdrop-blur-md px-6 py-20 text-center">
-          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10 border border-red-500/20 shadow-[0_0_30px_rgba(239,68,68,0.2)]">
-            <Users className="h-8 w-8 text-red-400" />
+          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-blue-500/10 border border-blue-500/20 shadow-[0_0_30px_rgba(47,91,255,0.2)]">
+            <Users className="h-8 w-8 text-blue-400" />
           </div>
           <h2 className="font-heading text-xl font-semibold text-[#FAFAFA]">Welcome to Kredo</h2>
           <p className="mt-2 max-w-md text-sm text-[#A1A1AA]">
@@ -188,7 +188,7 @@ export default async function DashboardPage() {
                     <p className="mt-1 text-sm font-medium text-[#A1A1AA]">
                       {s.label}
                       {s.sub && (
-                        <span className="ml-2 inline-block rounded-full bg-orange-500/10 px-2 py-0.5 text-xs text-orange-400 border border-orange-500/20">
+                        <span className="ml-2 inline-block rounded-full bg-amber-500/10 px-2 py-0.5 text-xs text-amber-400 border border-amber-500/20">
                           {s.sub}
                         </span>
                       )}
@@ -206,7 +206,7 @@ export default async function DashboardPage() {
                 <h2 className="font-heading text-xl font-semibold text-[#FAFAFA]">Recent Invoices</h2>
                 <Link
                   href="/invoices"
-                  className="group flex items-center gap-1 text-sm font-medium text-red-400 transition-colors hover:text-red-300"
+                  className="group flex items-center gap-1 text-sm font-medium text-blue-400 transition-colors hover:text-blue-300"
                 >
                   View all
                   <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
@@ -303,7 +303,7 @@ export default async function DashboardPage() {
                     className="animate-fade-in-up group flex items-center gap-4 rounded-xl border border-white/5 bg-white/5 px-4 py-3 text-sm font-medium text-white transition-all hover:bg-white/10 hover:border-white/20"
                     style={{ animationDelay: "180ms", animationFillMode: "backwards" }}
                   >
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-500/10 text-red-400">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
                       <Clock className="h-4 w-4" />
                     </div>
                     Track time
@@ -313,14 +313,14 @@ export default async function DashboardPage() {
 
               {/* Time & Expense Tracker Widget */}
               <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#09090B]/60 backdrop-blur-md p-6">
-                <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-red-500/10 blur-2xl rounded-full" />
+                <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-blue-500/10 blur-2xl rounded-full" />
                 
                 {/* Active Timer Display */}
                 {activeTimer ? (
                   <div className="mb-6 pb-6 border-b border-white/10">
                     <div className="flex items-center justify-between mb-3">
-                      <span className="text-xs font-semibold text-red-400 uppercase tracking-wider flex items-center gap-2">
-                        <span className="flex h-2 w-2 rounded-full bg-red-500 animate-ping" />
+                      <span className="text-xs font-semibold text-blue-400 uppercase tracking-wider flex items-center gap-2">
+                        <span className="flex h-2 w-2 rounded-full bg-blue-500 animate-ping" />
                         Timer Running
                       </span>
                       <Link href="/time" className="text-xs text-[#A1A1AA] hover:text-white underline">
@@ -336,8 +336,8 @@ export default async function DashboardPage() {
                           {activeTimer.description || "Active session"}
                         </p>
                       </div>
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-red-500/10 text-red-400 border border-red-500/25">
-                        <Play className="h-3.5 w-3.5 fill-red-400" />
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/25">
+                        <Play className="h-3.5 w-3.5 fill-blue-400" />
                       </div>
                     </div>
                   </div>
@@ -348,7 +348,7 @@ export default async function DashboardPage() {
                         <span className="flex h-2 w-2 rounded-full bg-neutral-600" />
                         No Active Timer
                       </span>
-                      <Link href="/time" className="text-xs text-red-400 hover:text-red-300 font-medium">
+                      <Link href="/time" className="text-xs text-blue-400 hover:text-blue-300 font-medium">
                         Start
                       </Link>
                     </div>
@@ -357,7 +357,7 @@ export default async function DashboardPage() {
 
                 {/* Work Logged and Expenses summaries */}
                 <h3 className="font-heading text-sm font-semibold text-[#FAFAFA] flex items-center gap-2 mb-4">
-                  <Wallet className="h-4 w-4 text-orange-400" />
+                  <Wallet className="h-4 w-4 text-blue-400" />
                   Business Metrics
                 </h3>
                 

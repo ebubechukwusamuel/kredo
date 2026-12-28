@@ -48,17 +48,17 @@ export function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
             className={cn(
               "group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition-all duration-200",
               active
-                ? "border border-red-500/20 bg-gradient-to-r from-red-500/18 via-orange-500/8 to-transparent text-white shadow-[0_12px_30px_rgba(239,68,68,0.1)]"
+                ? "border border-blue-500/20 bg-gradient-to-r from-blue-500/18 via-blue-500/8 to-transparent text-white shadow-[0_12px_30px_rgba(47,91,255,0.1)]"
                 : "text-white/52 hover:bg-white/[0.06] hover:text-white",
             )}
           >
             {active && (
-              <span className="absolute left-0 top-1/2 h-6 w-0.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-red-500 to-orange-400 shadow-[0_0_10px_rgba(249,115,22,0.8)] animate-pulse-soft" />
+              <span className="absolute left-0 top-1/2 h-6 w-0.5 -translate-y-1/2 rounded-full bg-gradient-to-b from-blue-500 to-blue-400 shadow-[0_0_10px_rgba(79,123,255,0.8)] animate-pulse-soft" />
             )}
             <Icon
               className={cn(
                 "h-4 w-4 transition-all duration-300",
-                active ? "text-orange-300" : "text-white/35 group-hover:text-orange-200 group-hover:scale-110",
+                active ? "text-blue-300" : "text-white/35 group-hover:text-blue-200 group-hover:scale-110",
               )}
             />
             <span>{item.label}</span>
@@ -95,7 +95,7 @@ export function Sidebar() {
       className="sidebar flex h-dvh w-72 flex-col border-r border-white/[0.08] bg-sidebar/95 px-4 py-4 backdrop-blur-xl"
       style={{
         backgroundImage:
-          "radial-gradient(ellipse at 0% 0%, rgba(239,68,68,0.12) 0%, transparent 55%), linear-gradient(180deg, rgba(255,255,255,0.035), transparent 26%)",
+          "radial-gradient(ellipse at 0% 0%, rgba(47,91,255,0.12) 0%, transparent 55%), linear-gradient(180deg, rgba(255,255,255,0.035), transparent 26%)",
       }}
     >
       <div className="mb-6 px-1">
@@ -106,8 +106,8 @@ export function Sidebar() {
 
       <div className="mt-5 border-t border-white/[0.08] pt-4">
         <SettingsLink />
-        <div className="mt-4 rounded-2xl border border-orange-500/15 bg-gradient-to-br from-red-500/10 to-orange-500/5 p-4">
-          <p className="text-xs font-semibold uppercase tracking-widest text-orange-200/55">
+        <div className="mt-4 rounded-2xl border border-blue-500/15 bg-gradient-to-br from-blue-500/10 to-blue-500/5 p-4">
+          <p className="text-xs font-semibold uppercase tracking-widest text-blue-200/55">
             Quick tip
           </p>
           <p className="mt-2 text-sm leading-5 text-white/68">

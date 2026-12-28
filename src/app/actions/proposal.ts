@@ -58,7 +58,7 @@ export async function updateProposalStatus(
         content: proposal.content || "",
         amount: proposal.amount ? formatMoney(proposal.amount, proposal.user.currency) : undefined,
         brandName,
-        brandColor: proposal.user.brandColor || "#e85d3a",
+        brandColor: proposal.user.brandColor || "#2F5BFF",
       })
       await sendEmail({ to: proposal.client.email, subject, html, fromName: brandName, replyTo: proposal.user.email })
     }

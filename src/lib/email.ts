@@ -108,6 +108,7 @@ export function invoiceEmail({
         <head>${brandStyles(brandColor)}</head>
         <body>
           <div class="wrapper">
+            <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
               <h1>Invoice from ${esc(brandName ?? "")}</h1>
               <p>Hi ${esc(clientName ?? "")},</p>
@@ -148,6 +149,7 @@ export function depositConfirmedEmail({
         <head>${brandStyles(brandColor)}</head>
         <body>
           <div class="wrapper">
+            <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
               <h1>Project in progress</h1>
               <p>Hi ${esc(clientName ?? "")},</p>
@@ -182,6 +184,7 @@ export function deliveryEmail({
         <head>${brandStyles(brandColor)}</head>
         <body>
           <div class="wrapper">
+            <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
               <h1>Your project is ready</h1>
               <p>Hi ${esc(clientName ?? "")},</p>
@@ -222,6 +225,7 @@ export function finalPaymentReminderEmail({
         <head>${brandStyles(brandColor)}</head>
         <body>
           <div class="wrapper">
+            <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
               <h1>Your project is delivered! 🎉</h1>
               <p>Hi ${esc(clientName ?? "")},</p>
@@ -255,15 +259,16 @@ export function newRequestEmail({
     subject: `New project request from ${clientName}`,
     html: `
       <html>
-        <head>${brandStyles("#e85d3a")}</head>
+        <head>${brandStyles("#2F5BFF")}</head>
         <body>
           <div class="wrapper">
+            <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
               <h1>New project request</h1>
               <p>Hi ${esc(freelancerName ?? "")},</p>
               <p><strong>${esc(clientName ?? "")}</strong> has submitted a project request for <strong>${esc(projectName ?? "")}</strong>.</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${esc(requestLink ?? "")}" class="btn" style="background:#e85d3a">View Request</a>
+                <a href="${esc(requestLink ?? "")}" class="btn" style="background:#2F5BFF">View Request</a>
               </div>
             </div>
             <div class="footer">Powered by Kredo</div>
@@ -293,16 +298,17 @@ export function paymentPendingNotificationEmail({
     subject: `💰 ${clientName} claims payment for "${projectName}"`,
     html: `
       <html>
-        <head>${brandStyles("#e85d3a")}</head>
+        <head>${brandStyles("#2F5BFF")}</head>
         <body>
           <div class="wrapper">
+            <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
               <h1>Payment claimed by client</h1>
               <p>Hi ${esc(brandName ?? "")},</p>
               <p><strong>${esc(clientName ?? "")}</strong> has indicated they've made a deposit of <strong>${esc(depositAmount ?? "")}</strong> for <strong>${esc(projectName ?? "")}</strong> (Invoice #${esc(invoiceNumber ?? "")}).</p>
               <p>Please check your bank account to verify the deposit, then confirm the payment.</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${esc(invoiceLink ?? "")}" class="btn" style="background:#e85d3a">View Invoice & Confirm</a>
+                <a href="${esc(invoiceLink ?? "")}" class="btn" style="background:#2F5BFF">View Invoice & Confirm</a>
               </div>
               <p style="font-size:12px;color:#8a8278">The payment will only be marked as received after you confirm it.</p>
             </div>
@@ -345,6 +351,7 @@ export function receiptEmail({
         <head>${brandStyles(brandColor)}</head>
         <body>
           <div class="wrapper">
+            <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
               <div style="text-align:center;margin-bottom:24px">
                 <h1 style="font-size:20px;margin:0 0 4px;color:#1a1a1a">Payment Receipt</h1>
@@ -403,6 +410,7 @@ export function proposalEmail({ clientName, title, content, amount, brandName, b
         <head>${brandStyles(brandColor)}</head>
         <body>
           <div class="wrapper">
+            <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
               <h1>${esc(title)}</h1>
               <p>Hi ${esc(clientName)},</p>

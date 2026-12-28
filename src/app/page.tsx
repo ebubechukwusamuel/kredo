@@ -10,9 +10,8 @@ import {
   Users,
   Briefcase,
   Play,
-  Flame,
 } from "lucide-react"
-import { KredoLogo } from "@/components/kredo-logo"
+import { KredoLogo, KredoMark, KredoWordmark } from "@/components/kredo-logo"
 import { ScrollReveal } from "@/components/scroll-reveal"
 import "./landing.css"
 
@@ -90,10 +89,8 @@ export default async function LandingPage() {
               {/* Sidebar Mock */}
               <div className="preview-sidebar">
                 <div className="preview-logo">
-                  <div className="brand-gradient flex h-5 w-5 items-center justify-center rounded-md">
-                    <Flame className="h-3 w-3 fill-white/15 text-white" />
-                  </div>
-                  <span>Kredo</span>
+                  <KredoMark className="h-5 w-auto" />
+                  <KredoWordmark className="h-3 w-auto" />
                 </div>
                 <div className="preview-nav-items">
                   <div className="preview-nav-item active"><Users className="h-4 w-4" /> Clients</div>

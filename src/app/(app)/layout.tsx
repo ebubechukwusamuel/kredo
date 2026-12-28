@@ -37,7 +37,7 @@ export default async function AppLayout({
                 className="pointer-events-none absolute inset-0 -z-10"
                 style={{
                   background:
-                    "radial-gradient(ellipse at 70% 0%, rgba(239,68,68,0.08) 0%, transparent 48%), radial-gradient(ellipse at 0% 80%, rgba(249,115,22,0.06) 0%, transparent 48%)",
+                    "radial-gradient(ellipse at 70% 0%, rgba(47,91,255,0.08) 0%, transparent 48%), radial-gradient(ellipse at 0% 80%, rgba(79,123,255,0.06) 0%, transparent 48%)",
                 }}
               />
               <div className="px-4 py-6 animate-fade-in-up sm:px-6 lg:px-8 lg:py-8">{children}</div>

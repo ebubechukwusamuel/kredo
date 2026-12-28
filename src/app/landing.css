@@ -60,8 +60,8 @@
 
 .bento-tile-new:hover {
   transform: translateY(-3px);
-  border-color: rgba(239, 68, 68, 0.2);
-  box-shadow: 0 12px 32px -12px rgba(239, 68, 68, 0.12);
+  border-color: rgba(47, 91, 255, 0.2);
+  box-shadow: 0 12px 32px -12px rgba(47, 91, 255, 0.12);
 }
 
 .step-card {
@@ -70,8 +70,8 @@
 
 .step-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(239, 68, 68, 0.15);
-  box-shadow: 0 8px 28px -10px rgba(239, 68, 68, 0.1);
+  border-color: rgba(47, 91, 255, 0.15);
+  box-shadow: 0 8px 28px -10px rgba(47, 91, 255, 0.1);
 }
 
 .preview-stat-card {
@@ -80,7 +80,7 @@
 
 .preview-stat-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(239, 68, 68, 0.2);
+  border-color: rgba(47, 91, 255, 0.2);
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -99,7 +99,7 @@
 
 .preview-proposal-card:hover {
   transform: translateY(-1px);
-  border-color: rgba(239, 68, 68, 0.15);
+  border-color: rgba(47, 91, 255, 0.15);
 }
 
 .glow-container {
@@ -144,7 +144,7 @@
   width: 900px;
   height: 350px;
   top: -100px;
-  background: rgba(239, 68, 68, 0.4);
+  background: rgba(47, 91, 255, 0.4);
   filter: blur(140px);
   border-radius: 50%;
   opacity: 0.7;
@@ -156,7 +156,7 @@
   width: 500px;
   height: 200px;
   top: -50px;
-  background: rgba(253, 186, 116, 0.5);
+  background: rgba(138, 168, 255, 0.5);
   filter: blur(90px);
   border-radius: 50%;
   opacity: 0.8;
@@ -222,12 +222,12 @@
 .kredo-nav-logo-icon {
   width: 28px;
   height: 28px;
-  background: linear-gradient(135deg, #EF4444, #FDBA74);
+  background: linear-gradient(135deg, #2F5BFF, #8AA8FF);
   border-radius: 6px;
   display: flex;
   justify-content: center;
   align-items: center;
-  box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+  box-shadow: 0 0 15px rgba(47, 91, 255, 0.4);
 }
 
 .kredo-nav-logo-icon div {
@@ -329,12 +329,12 @@
   align-items: center;
   padding: 6px 14px;
   gap: 8px;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  border: 1px solid rgba(47, 91, 255, 0.2);
   border-radius: 9999px;
   font-weight: 600;
   font-size: 12px;
-  color: #F87171;
-  background: rgba(239, 68, 68, 0.05);
+  color: #7C9BFF;
+  background: rgba(47, 91, 255, 0.05);
   backdrop-filter: blur(12px);
   letter-spacing: 0.02em;
 }
@@ -342,9 +342,9 @@
 .hero-badge-dot {
   width: 6px;
   height: 6px;
-  background-color: #EF4444;
+  background-color: #2F5BFF;
   border-radius: 50%;
-  box-shadow: 0 0 8px #EF4444;
+  box-shadow: 0 0 8px #2F5BFF;
   animation: beacon 1.5s infinite ease-in-out;
 }
 
@@ -366,7 +366,7 @@
 }
 
 .hero-title-highlight {
-  background: linear-gradient(135deg, #EF4444 30%, #FDBA74 90%);
+  background: linear-gradient(135deg, #2F5BFF 30%, #8AA8FF 90%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -396,20 +396,20 @@
   align-items: center;
   gap: 8px;
   padding: 14px 28px;
-  background: linear-gradient(135deg, #EF4444, #F59E0B);
+  background: linear-gradient(135deg, #2F5BFF, #4F7BFF);
   border-radius: 10px;
   font-weight: 600;
   font-size: 15px;
   color: #FAFAFA;
   text-decoration: none;
-  box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+  box-shadow: 0 4px 20px rgba(47, 91, 255, 0.3);
   transition: all 0.2s ease;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .btn-primary-large:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 24px rgba(239, 68, 68, 0.45);
+  box-shadow: 0 6px 24px rgba(47, 91, 255, 0.45);
 }
 
 .btn-secondary-large {
@@ -442,7 +442,7 @@
 .hero-preview-border {
   padding: 6px;
   border-radius: 20px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(239, 68, 68, 0.15) 40%, rgba(253, 186, 116, 0.05));
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(47, 91, 255, 0.15) 40%, rgba(138, 168, 255, 0.05));
   box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.7);
 }
 
@@ -479,7 +479,7 @@
 .logo-square {
   width: 16px;
   height: 16px;
-  background: linear-gradient(135deg, #EF4444, #FDBA74);
+  background: linear-gradient(135deg, #2F5BFF, #8AA8FF);
   border-radius: 3px;
 }
 
@@ -512,7 +512,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.02) 0%, rgba(0, 0, 0, 0) 100%);
+  background: linear-gradient(180deg, rgba(47, 91, 255, 0.02) 0%, rgba(0, 0, 0, 0) 100%);
   overflow: hidden;
 }
 
@@ -785,8 +785,8 @@
 
 .bento-tile-new:hover {
   transform: translateY(-2px);
-  border-color: rgba(239, 68, 68, 0.2);
-  box-shadow: 0 10px 30px -10px rgba(239, 68, 68, 0.1);
+  border-color: rgba(47, 91, 255, 0.2);
+  box-shadow: 0 10px 30px -10px rgba(47, 91, 255, 0.1);
 }
 
 .col-span-2 {
@@ -814,7 +814,7 @@
 .bento-icon-wrapper.blue { background: rgba(59, 130, 246, 0.1); color: #3B82F6; }
 .bento-icon-wrapper.amber { background: rgba(245, 158, 11, 0.1); color: #F59E0B; }
 .bento-icon-wrapper.emerald { background: rgba(16, 185, 129, 0.1); color: #10B981; }
-.bento-icon-wrapper.red { background: rgba(239, 68, 68, 0.1); color: #EF4444; }
+.bento-icon-wrapper.red { background: rgba(47, 91, 255, 0.1); color: #2F5BFF; }
 .bento-icon-wrapper.violet { background: rgba(139, 92, 246, 0.1); color: #8B5CF6; }
 
 .bento-tile-title {
@@ -1001,9 +1001,9 @@
 .timer-pulse {
   width: 8px;
   height: 8px;
-  background-color: #EF4444;
+  background-color: #2F5BFF;
   border-radius: 50%;
-  box-shadow: 0 0 10px #EF4444;
+  box-shadow: 0 0 10px #2F5BFF;
   animation: beacon 1s infinite ease-in-out;
 }
 
@@ -1040,7 +1040,7 @@
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #EF4444;
+  background: #2F5BFF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1134,7 +1134,7 @@
   left: 0;
   width: 100%;
   height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(239, 68, 68, 0.3), transparent);
+  background: linear-gradient(90deg, transparent, rgba(47, 91, 255, 0.3), transparent);
 }
 
 .step-num {
@@ -1142,7 +1142,7 @@
   font-size: 40px;
   font-weight: 800;
   line-height: 1;
-  background: linear-gradient(135deg, #EF4444, #FDBA74);
+  background: linear-gradient(135deg, #2F5BFF, #8AA8FF);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -1181,7 +1181,7 @@
   position: absolute;
   width: 600px;
   height: 200px;
-  background: rgba(239, 68, 68, 0.2);
+  background: rgba(47, 91, 255, 0.2);
   filter: blur(100px);
   z-index: -1;
   border-radius: 50%;
@@ -1194,7 +1194,7 @@
   position: absolute;
   width: 400px;
   height: 300px;
-  background: rgba(249, 115, 22, 0.12);
+  background: rgba(79, 123, 255, 0.12);
   filter: blur(80px);
   z-index: -1;
   border-radius: 50%;
@@ -1280,7 +1280,7 @@
 /* Enhanced hero tagline */
 .hero-badge:hover {
   transform: scale(1.02);
-  border-color: rgba(239, 68, 68, 0.35);
+  border-color: rgba(47, 91, 255, 0.35);
   transition: all 0.3s ease;
 }
 

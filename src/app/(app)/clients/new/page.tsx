@@ -8,7 +8,7 @@ export default function NewClientPage() {
         <div>
           <div className="page-kicker">
             <span className="flex h-7 w-7 items-center justify-center rounded-lg border border-red-500/20 bg-red-500/10">
-              <Users className="h-3.5 w-3.5 text-orange-300" />
+              <Users className="h-3.5 w-3.5 text-blue-300" />
             </span>
             Client Directory
           </div>

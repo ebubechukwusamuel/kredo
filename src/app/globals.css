@@ -85,8 +85,8 @@
 }
 
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 8px rgba(239, 68, 68, 0.18); }
-  50% { box-shadow: 0 0 28px rgba(239, 68, 68, 0.38); }
+  0%, 100% { box-shadow: 0 0 8px rgba(47, 91, 255, 0.18); }
+  50% { box-shadow: 0 0 28px rgba(47, 91, 255, 0.38); }
 }
 
 @keyframes spin-slow {
@@ -95,73 +95,73 @@
 }
 
 :root {
-  /* Kredo Dark Fire Theme */
-  --background: #0B0A0A;
+  /* Kredo Blocks theme */
+  --background: #0A0B12;
   --foreground: #FAFAFA;
   --card: rgba(255, 255, 255, 0.045);
   --card-foreground: #FAFAFA;
-  --popover: #141012;
+  --popover: #121527;
   --popover-foreground: #FAFAFA;
-  --primary: #EF4444; /* Fire red */
+  --primary: #2F5BFF; /* Kredo blue */
   --primary-foreground: #FAFAFA;
   --secondary: rgba(255, 255, 255, 0.075);
   --secondary-foreground: #FAFAFA;
   --muted: rgba(255, 255, 255, 0.07);
-  --muted-foreground: #B3A9A9;
-  --accent: #F97316; /* Fire orange */
-  --accent-foreground: #fff7ed;
+  --muted-foreground: #A7ACBF;
+  --accent: #4F7BFF; /* Kredo blue */
+  --accent-foreground: #EEF2FF;
   --destructive: #d43b3b;
   --destructive-foreground: #ffffff;
   --border: rgba(255, 255, 255, 0.12);
   --input: rgba(255, 255, 255, 0.14);
-  --ring: #EF4444;
-  --sidebar: #0D0B0C;
+  --ring: #2F5BFF;
+  --sidebar: #0B0D16;
   --sidebar-foreground: #FAFAFA;
-  --sidebar-primary: #EF4444;
+  --sidebar-primary: #2F5BFF;
   --sidebar-primary-foreground: #FAFAFA;
   --sidebar-accent: rgba(255, 255, 255, 0.07);
   --sidebar-accent-foreground: #FAFAFA;
   --sidebar-border: rgba(255, 255, 255, 0.1);
-  --sidebar-ring: #EF4444;
+  --sidebar-ring: #2F5BFF;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0B0A0A;
+    --background: #0A0B12;
     --foreground: #FAFAFA;
     --card: rgba(255, 255, 255, 0.045);
     --card-foreground: #FAFAFA;
-    --popover: #141012;
+    --popover: #121527;
     --popover-foreground: #FAFAFA;
-    --primary: #EF4444;
+    --primary: #2F5BFF;
     --primary-foreground: #FAFAFA;
     --secondary: rgba(255, 255, 255, 0.075);
     --secondary-foreground: #FAFAFA;
     --muted: rgba(255, 255, 255, 0.07);
-    --muted-foreground: #B3A9A9;
-    --accent: #F97316;
-    --accent-foreground: #fff7ed;
+    --muted-foreground: #A7ACBF;
+    --accent: #4F7BFF;
+    --accent-foreground: #EEF2FF;
     --destructive: #d43b3b;
     --destructive-foreground: #ffffff;
     --border: rgba(255, 255, 255, 0.12);
     --input: rgba(255, 255, 255, 0.14);
-    --ring: #EF4444;
-    --sidebar: #0D0B0C;
+    --ring: #2F5BFF;
+    --sidebar: #0B0D16;
     --sidebar-foreground: #FAFAFA;
-    --sidebar-primary: #EF4444;
+    --sidebar-primary: #2F5BFF;
     --sidebar-primary-foreground: #FAFAFA;
     --sidebar-accent: rgba(255, 255, 255, 0.07);
     --sidebar-accent-foreground: #FAFAFA;
     --sidebar-border: rgba(255, 255, 255, 0.1);
-    --sidebar-ring: #EF4444;
+    --sidebar-ring: #2F5BFF;
   }
 }
 
 body {
   background:
-    radial-gradient(circle at 15% -10%, rgba(239, 68, 68, 0.16), transparent 34rem),
-    radial-gradient(circle at 90% 5%, rgba(249, 115, 22, 0.12), transparent 32rem),
-    linear-gradient(180deg, #120d0d 0%, var(--background) 34rem);
+    radial-gradient(circle at 15% -10%, rgba(47, 91, 255, 0.16), transparent 34rem),
+    radial-gradient(circle at 90% 5%, rgba(79, 123, 255, 0.12), transparent 32rem),
+    linear-gradient(180deg, #0D1020 0%, var(--background) 34rem);
   /* Without these the glow starts again part way down long pages */
   background-color: var(--background);
   background-repeat: no-repeat;
@@ -174,7 +174,7 @@ body {
 }
 
 ::selection {
-  background: rgba(239, 68, 68, 0.35);
+  background: rgba(47, 91, 255, 0.35);
   color: #fff;
 }
 
@@ -189,12 +189,12 @@ body {
 
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.16);
-  border: 2px solid rgba(11, 10, 10, 0.95);
+  border: 2px solid rgba(10, 11, 18, 0.95);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(249, 115, 22, 0.55);
+  background: rgba(79, 123, 255, 0.55);
 }
 
 input,
@@ -224,7 +224,7 @@ textarea::placeholder {
 input:not([type="checkbox"]):not([type="radio"]):hover,
 select:hover,
 textarea:hover {
-  border-color: rgba(249, 115, 22, 0.32);
+  border-color: rgba(79, 123, 255, 0.32);
   background: rgba(255, 255, 255, 0.075);
 }
 
@@ -234,18 +234,18 @@ textarea:focus,
 input:not([type="checkbox"]):not([type="radio"]):focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  border-color: rgba(249, 115, 22, 0.72);
-  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+  border-color: rgba(79, 123, 255, 0.72);
+  box-shadow: 0 0 0 3px rgba(47, 91, 255, 0.18);
   outline: none;
 }
 
 input[type="checkbox"],
 input[type="radio"] {
-  accent-color: #EF4444;
+  accent-color: #2F5BFF;
 }
 
 select option {
-  background: #141012;
+  background: #121527;
   color: #FAFAFA;
 }
 
@@ -253,7 +253,7 @@ select option {
   border: 1px solid rgba(255, 255, 255, 0.1);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.03)),
-    rgba(18, 13, 13, 0.84);
+    rgba(14, 17, 30, 0.84);
   box-shadow: 0 18px 55px rgba(0, 0, 0, 0.22);
   backdrop-filter: blur(18px);
 }
@@ -271,11 +271,11 @@ select option {
 }
 
 .brand-gradient {
-  background: linear-gradient(135deg, #EF4444 0%, #F97316 54%, #FDBA74 100%);
+  background: linear-gradient(135deg, #2F5BFF 0%, #4F7BFF 54%, #8AA8FF 100%);
 }
 
 .brand-text-gradient {
-  background: linear-gradient(135deg, #FCA5A5 0%, #F97316 45%, #FDBA74 100%);
+  background: linear-gradient(135deg, #B4C6FF 0%, #4F7BFF 45%, #8AA8FF 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -336,12 +336,12 @@ select option {
   gap: 0.5rem;
   border-radius: 0.75rem;
   border: 1px solid rgba(255, 255, 255, 0.14);
-  background: linear-gradient(135deg, #EF4444, #F97316);
+  background: linear-gradient(135deg, #2F5BFF, #4F7BFF);
   padding: 0.7rem 1.1rem;
   color: #fff;
   font-size: 0.875rem;
   font-weight: 700;
-  box-shadow: 0 14px 34px rgba(239, 68, 68, 0.24);
+  box-shadow: 0 14px 34px rgba(47, 91, 255, 0.24);
   transition:
     transform 0.18s ease,
     box-shadow 0.18s ease,
@@ -350,7 +350,7 @@ select option {
 
 .primary-action:hover {
   transform: translateY(-1px);
-  box-shadow: 0 18px 42px rgba(239, 68, 68, 0.34);
+  box-shadow: 0 18px 42px rgba(47, 91, 255, 0.34);
   filter: brightness(1.05);
 }
 
@@ -386,7 +386,7 @@ select option {
   border: 1px solid rgba(255, 255, 255, 0.1);
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.028)),
-    rgba(18, 13, 13, 0.8);
+    rgba(14, 17, 30, 0.8);
   padding: 1.5rem;
   box-shadow: 0 18px 54px rgba(0, 0, 0, 0.22);
 }
@@ -400,8 +400,8 @@ label {
 }
 
 .card-glow:hover {
-  border-color: rgba(239, 68, 68, 0.2);
-  box-shadow: 0 0 24px -8px rgba(239, 68, 68, 0.08);
+  border-color: rgba(47, 91, 255, 0.2);
+  box-shadow: 0 0 24px -8px rgba(47, 91, 255, 0.08);
 }
 
 .card-glow-lift:hover {

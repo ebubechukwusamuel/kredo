@@ -69,7 +69,7 @@ export default async function ProposalDetailPage(
               For{" "}
               <Link
                 href={`/clients/${proposal.client.id}`}
-                className="font-semibold text-orange-300 underline-offset-4 hover:underline"
+                className="font-semibold text-blue-300 underline-offset-4 hover:underline"
               >
                 {proposal.client.name}
               </Link>
@@ -82,7 +82,7 @@ export default async function ProposalDetailPage(
       <div className="grid gap-6 md:grid-cols-2">
         <div className="metric-card">
           <p className="flex items-center gap-2 text-xs font-bold text-white/42 uppercase tracking-wider">
-            <DollarSign className="h-4 w-4 text-orange-300" />
+            <DollarSign className="h-4 w-4 text-blue-300" />
             Amount
           </p>
           <p className="mt-2 text-2xl font-bold text-white">
@@ -93,7 +93,7 @@ export default async function ProposalDetailPage(
         </div>
         <div className="metric-card">
           <p className="flex items-center gap-2 text-xs font-bold text-white/42 uppercase tracking-wider">
-            <Calendar className="h-4 w-4 text-orange-300" />
+            <Calendar className="h-4 w-4 text-blue-300" />
             Created
           </p>
           <p className="mt-2 text-sm font-semibold text-white">
@@ -109,8 +109,8 @@ export default async function ProposalDetailPage(
       {proposal.content && (
         <div className="detail-card p-0">
           <div className="flex items-center gap-3 border-b border-white/[0.06] px-6 py-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-orange-500/20 bg-orange-500/10">
-              <FileText className="h-4 w-4 text-orange-300" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10">
+              <FileText className="h-4 w-4 text-blue-300" />
             </div>
             <h2 className="font-heading text-sm font-semibold text-white">Proposal Content</h2>
           </div>
@@ -135,7 +135,7 @@ export default async function ProposalDetailPage(
         kind="Proposal"
         reference={proposal.title}
         date={proposal.createdAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-        color={owner.brandColor || "#e85d3a"}
+        color={owner.brandColor || "#2F5BFF"}
         logoUrl={owner.logoUrl}
         from={{ name: brandName, lines: [owner.company, owner.email, owner.phone, owner.address] }}
         to={{ name: proposal.client.name, lines: [proposal.client.company, proposal.client.email, proposal.client.phone] }}

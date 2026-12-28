@@ -2,7 +2,9 @@
 
 import { formatMoney } from "@/lib/money"
 import { useState, useRef } from "react"
-import { Clock, Copy, Printer, CheckCircle } from "lucide-react"
+import { Clock, Copy, Printer } from "lucide-react"
+import { KredoBloom } from "@/components/kredo-bloom"
+import { KredoMark, KredoWordmark } from "@/components/kredo-logo"
 import { PrintDocument, PrintInvoiceBody } from "@/components/print-document"
 
 const DEFAULT_TERMS = `1. Payment: 50% deposit is required to begin work. The remaining 50% is due upon delivery.
@@ -652,7 +654,7 @@ export function ClientPaymentPage({
             {isFullyPaid ? (
               <div className="kp-bank-section" style={{ borderStyle: "solid", borderColor: "#22c55e40" }}>
                 <div style={{ textAlign: "center", padding: "8px 0" }}>
-                  <CheckCircle className="kp-check-icon" style={{ width: 32, height: 32, color: "#22c55e", margin: "0 auto 8px", display: "block" }} />
+                  <div style={{ marginBottom: 10 }}><KredoBloom size={72} /></div>
                   <div className="kp-bank-title" style={{ color: "#22c55e", fontSize: 16 }}>Invoice Paid in Full</div>
                   <div className="kp-bank-sub" style={{ marginBottom: 0 }}>All payments have been received. Thank you!</div>
                 </div>
@@ -712,7 +714,13 @@ export function ClientPaymentPage({
             </div>
           )}
 
-          <div className="kp-footer">Powered by Kredo</div>
+          <div className="kp-footer">
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
+            <span>Powered by</span>
+            <KredoMark className="h-3.5 w-auto" />
+            <KredoWordmark className="h-2.5 w-auto" />
+          </div>
+          </div>
         </div>
       </div>
     </>

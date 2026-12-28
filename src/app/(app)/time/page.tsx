@@ -57,24 +57,24 @@ export default async function TimePage() {
     <div className="page-shell page-stack max-w-6xl">
       {/* Ambient glow */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-[5%] left-[20%] h-[320px] w-[320px] rounded-full bg-red-600/8 blur-[100px]" />
-        <div className="absolute top-[40%] right-[5%] h-[200px] w-[200px] rounded-full bg-orange-500/5 blur-[80px]" />
+        <div className="absolute -top-[5%] left-[20%] h-[320px] w-[320px] rounded-full bg-blue-600/8 blur-[100px]" />
+        <div className="absolute top-[40%] right-[5%] h-[200px] w-[200px] rounded-full bg-blue-500/5 blur-[80px]" />
       </div>
 
       {/* Page Header */}
       <div className="page-header">
         <div>
           <div className="page-kicker">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-red-500/10 border border-red-500/20">
-              <Clock className="h-3.5 w-3.5 text-red-400" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-500/20">
+              <Clock className="h-3.5 w-3.5 text-blue-400" />
             </div>
             Tracker
           </div>
           <div className="flex items-center gap-3">
             <h1 className="page-title mt-3">Time Tracking</h1>
             {activeTimers.length > 0 && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-red-500/10 border border-red-500/20 px-2.5 py-1 text-xs font-bold text-red-400">
-                <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-ping" />
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 text-xs font-bold text-blue-400">
+                <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-ping" />
                 {activeTimers.length} active
               </span>
             )}
@@ -87,21 +87,21 @@ export default async function TimePage() {
 
       {/* Metrics Strip */}
       <div className="grid grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-red-500/15 bg-red-500/5 px-5 py-4">
+        <div className="rounded-2xl border border-blue-500/15 bg-blue-500/5 px-5 py-4">
           <div className="flex items-center gap-2 mb-2">
-            <Activity className="h-4 w-4 text-red-400" />
-            <p className="text-xs font-semibold text-red-400/70 uppercase tracking-wider">Today</p>
+            <Activity className="h-4 w-4 text-blue-400" />
+            <p className="text-xs font-semibold text-blue-400/70 uppercase tracking-wider">Today</p>
           </div>
-          <p className="text-2xl font-bold text-red-400 font-mono">
+          <p className="text-2xl font-bold text-blue-400 font-mono">
             {todaySeconds > 0 ? formatDuration(todaySeconds) : "0m"}
           </p>
         </div>
-        <div className="rounded-2xl border border-orange-500/15 bg-orange-500/5 px-5 py-4">
+        <div className="rounded-2xl border border-blue-500/15 bg-blue-500/5 px-5 py-4">
           <div className="flex items-center gap-2 mb-2">
-            <DollarSign className="h-4 w-4 text-orange-400" />
-            <p className="text-xs font-semibold text-orange-400/70 uppercase tracking-wider">Billable</p>
+            <DollarSign className="h-4 w-4 text-blue-400" />
+            <p className="text-xs font-semibold text-blue-400/70 uppercase tracking-wider">Billable</p>
           </div>
-          <p className="text-2xl font-bold text-orange-400 font-mono">
+          <p className="text-2xl font-bold text-blue-400 font-mono">
             {billableSeconds > 0 ? formatDuration(billableSeconds) : "0m"}
           </p>
         </div>
@@ -119,8 +119,8 @@ export default async function TimePage() {
       {/* Timer Widget */}
         <div className="app-panel overflow-hidden rounded-2xl">
         <div className="flex items-center gap-3 border-b border-white/[0.06] px-6 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-500/10 border border-red-500/20">
-            <Clock className="h-4 w-4 text-red-400" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-500/20">
+            <Clock className="h-4 w-4 text-blue-400" />
           </div>
           <div>
             <h2 className="font-heading text-sm font-semibold text-white">Live Timer</h2>

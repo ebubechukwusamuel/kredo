@@ -69,7 +69,7 @@ export default async function InvoicePaymentPage(
       }}
       freelancer={{
         name: user.brandName || user.name || "Freelancer",
-        brandColor: user.brandColor || "#e85d3a",
+        brandColor: user.brandColor || "#2F5BFF",
         logoUrl: user.logoUrl,
         bankName: user.bankName,
         bankAccountName: user.bankAccountName,

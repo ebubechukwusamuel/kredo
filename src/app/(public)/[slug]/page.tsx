@@ -1,3 +1,4 @@
+import { KredoMark, KredoWordmark } from "@/components/kredo-logo"
 import { notFound, redirect } from "next/navigation"
 import { prisma } from "@/lib/db"
 import { toSlug } from "@/lib/slug"
@@ -20,7 +21,7 @@ export default async function PublicPage(props: { params: Promise<{ slug: string
     notFound()
   }
 
-  const brandColor = user.brandColor || "#e85d3a"
+  const brandColor = user.brandColor || "#2F5BFF"
   const name = user.brandName || user.name || "Kredo"
   const work = workType(user.workType)
   const own = toLines(user.budgetOptions)
@@ -90,7 +91,11 @@ export default async function PublicPage(props: { params: Promise<{ slug: string
               fileMode={user.fileMode}
               fileHint={work.files} />
           </div>
-          <p className="mt-6 text-center text-sm text-white/40">Powered by Kredo</p>
+          <p className="mt-6 flex items-center justify-center gap-1.5 text-sm text-white/40">
+          <span>Powered by</span>
+          <KredoMark className="h-3.5 w-auto" />
+          <KredoWordmark className="h-2.5 w-auto" />
+        </p>
         </main>
       </div>
     </div>

@@ -56,7 +56,7 @@ model User {
   fileMode        String    @default("optional")
   rate            Float?
   brandName       String?
-  brandColor      String    @default("#e85d3a")
+  brandColor      String    @default("#2F5BFF")
   logoUrl         String?
   bankName        String?
   bankAccountName String?

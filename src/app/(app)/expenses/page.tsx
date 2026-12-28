@@ -10,7 +10,7 @@ const categoryConfig: Record<string, { label: string; color: string; bg: string 
   SOFTWARE:  { label: "Software",   color: "text-blue-400",    bg: "bg-blue-500/10 border-blue-500/20" },
   EQUIPMENT: { label: "Equipment",  color: "text-violet-400",  bg: "bg-violet-500/10 border-violet-500/20" },
   TRAVEL:    { label: "Travel",     color: "text-amber-400",   bg: "bg-amber-500/10 border-amber-500/20" },
-  FOOD:      { label: "Food",       color: "text-orange-400",  bg: "bg-orange-500/10 border-orange-500/20" },
+  FOOD:      { label: "Food",       color: "text-blue-400",  bg: "bg-blue-500/10 border-blue-500/20" },
   OFFICE:    { label: "Office",     color: "text-emerald-400", bg: "bg-emerald-500/10 border-emerald-500/20" },
   SERVICES:  { label: "Services",   color: "text-rose-400",    bg: "bg-rose-500/10 border-rose-500/20" },
   EDUCATION: { label: "Education",  color: "text-cyan-400",    bg: "bg-cyan-500/10 border-cyan-500/20" },
@@ -48,15 +48,15 @@ export default async function ExpensesPage() {
     <div className="page-shell page-stack max-w-6xl">
       {/* Ambient glow */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-[5%] right-[5%] h-[300px] w-[300px] rounded-full bg-orange-600/7 blur-[100px]" />
+        <div className="absolute -top-[5%] right-[5%] h-[300px] w-[300px] rounded-full bg-blue-600/7 blur-[100px]" />
       </div>
 
       {/* Page Header */}
       <div className="page-header">
         <div>
           <div className="page-kicker">
-            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-orange-500/10 border border-orange-500/20">
-              <Wallet className="h-3.5 w-3.5 text-orange-400" />
+            <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/10 border border-blue-500/20">
+              <Wallet className="h-3.5 w-3.5 text-blue-400" />
             </div>
             Finance
           </div>
@@ -75,12 +75,12 @@ export default async function ExpensesPage() {
       {/* Metrics */}
       {expenses.length > 0 && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-          <div className="rounded-2xl border border-orange-500/15 bg-orange-500/5 px-5 py-4">
+          <div className="rounded-2xl border border-blue-500/15 bg-blue-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
-              <TrendingDown className="h-4 w-4 text-orange-400" />
-              <p className="text-xs font-semibold text-orange-400/70 uppercase tracking-wider">Total Spent</p>
+              <TrendingDown className="h-4 w-4 text-blue-400" />
+              <p className="text-xs font-semibold text-blue-400/70 uppercase tracking-wider">Total Spent</p>
             </div>
-            <p className="text-2xl font-bold text-orange-400">{formatMoney(totalAmount, currency)}</p>
+            <p className="text-2xl font-bold text-blue-400">{formatMoney(totalAmount, currency)}</p>
           </div>
           <div className="rounded-2xl border border-emerald-500/15 bg-emerald-500/5 px-5 py-4">
             <div className="flex items-center gap-2 mb-2">
@@ -101,8 +101,8 @@ export default async function ExpensesPage() {
 
       {expenses.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-white/[0.02] px-6 py-24 text-center">
-          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-orange-500/20 bg-orange-500/10 shadow-[0_0_30px_rgba(249,115,22,0.15)]">
-            <Wallet className="h-8 w-8 text-orange-400" />
+          <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-blue-500/20 bg-blue-500/10 shadow-[0_0_30px_rgba(79,123,255,0.15)]">
+            <Wallet className="h-8 w-8 text-blue-400" />
           </div>
           <h2 className="font-heading text-xl font-semibold text-white">No expenses yet</h2>
           <p className="mt-2 max-w-sm text-sm text-white/45">
@@ -162,7 +162,7 @@ export default async function ExpensesPage() {
           {/* Total footer */}
           <div className="flex items-center justify-between border-t border-white/10 bg-white/[0.02] px-6 py-4">
             <span className="text-sm font-semibold text-white/50">Total</span>
-            <span className="text-base font-bold text-orange-400">{formatMoney(totalAmount, currency)}</span>
+            <span className="text-base font-bold text-blue-400">{formatMoney(totalAmount, currency)}</span>
           </div>
         </div>
       )}
