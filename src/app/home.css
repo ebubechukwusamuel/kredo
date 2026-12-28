@@ -114,7 +114,8 @@ html { scroll-behavior: smooth; }
 .kh-people-title > div:nth-child(2) { padding-left:1.6em; } .kh-people-title > div:nth-child(3) { padding-left:1.6em; }
 .kh-orb { position:absolute; right:8%; bottom:90px; z-index:1; }
 .kh-orb-ball { width:360px; height:360px; border-radius:50%; display:grid; place-items:center; background:radial-gradient(circle,#04101f 40%,#04101f00 70%); }
-.kh-orb-ball svg { max-width:72%; height:auto; }
+.kh-orb-mark { width:52%; height:auto; filter:drop-shadow(0 24px 44px #0008); }
+.kh-float-mark { height:22px; width:auto; }
 .kh-glass { position:relative; z-index:2; }
 .kh-glass-fields { margin-top:44px; max-width:420px; }
 .kh-glass-fields > div { display:flex; flex-wrap:wrap; gap:9px; padding:20px; border-radius:22px; background:#ffffff14; border:1px solid #ffffff38; backdrop-filter:blur(16px); }

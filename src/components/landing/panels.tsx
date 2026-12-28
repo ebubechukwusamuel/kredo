@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useRef } from "react"
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion"
-import { KredoBloom } from "@/components/kredo-bloom"
+import { KredoMark } from "@/components/kredo-logo"
 import { Drift, Rise } from "./motion"
 
 const STEPS = [
@@ -51,7 +51,7 @@ export function Panels() {
           <Rise delay={0.1}><span>who work for</span></Rise>
           <Rise delay={0.2}><span>themselves</span></Rise>
         </h2>
-        <Drift by={70} className="kh-orb"><div className="kh-orb-ball"><KredoBloom size={260} /></div></Drift>
+        <Drift by={70} className="kh-orb"><div className="kh-orb-ball"><KredoMark className="kh-orb-mark" /></div></Drift>
         <Drift by={30} className="kh-glass kh-glass-fields">
           {["Designers", "Developers", "Writers", "Photo and video", "Consultants", "Trades", "Agencies"].map((f) => <span key={f}>{f}</span>)}
         </Drift>

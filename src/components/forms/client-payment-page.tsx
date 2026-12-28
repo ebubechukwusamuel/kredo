@@ -3,7 +3,6 @@
 import { formatMoney } from "@/lib/money"
 import { useState, useRef } from "react"
 import { Clock, Copy, Printer } from "lucide-react"
-import { KredoBloom } from "@/components/kredo-bloom"
 import { KredoMark, KredoWordmark } from "@/components/kredo-logo"
 import { PrintDocument, PrintInvoiceBody } from "@/components/print-document"
 
@@ -654,7 +653,7 @@ export function ClientPaymentPage({
             {isFullyPaid ? (
               <div className="kp-bank-section" style={{ borderStyle: "solid", borderColor: "#22c55e40" }}>
                 <div style={{ textAlign: "center", padding: "8px 0" }}>
-                  <div style={{ marginBottom: 10 }}><KredoBloom size={72} /></div>
+                  <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><KredoMark className="h-14 w-auto" /></div>
                   <div className="kp-bank-title" style={{ color: "#22c55e", fontSize: 16 }}>Invoice Paid in Full</div>
                   <div className="kp-bank-sub" style={{ marginBottom: 0 }}>All payments have been received. Thank you!</div>
                 </div>

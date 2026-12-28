@@ -5,19 +5,18 @@ import { useRef } from "react"
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion"
 import { ArrowDownToLine, Check, FilePlus2, Send } from "lucide-react"
 import { KredoMark, KredoWordmark } from "@/components/kredo-logo"
-import { KredoBloom } from "@/components/kredo-bloom"
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
-/** The four petal outline from the Bloom, drawn as fine rings. */
+/** The three shapes of the Kredo mark, drawn as fine rings. */
 function Rings({ className }: { className: string }) {
   return (
     <svg viewBox="0 0 200 200" className={className} aria-hidden="true" fill="none" stroke="currentColor" strokeWidth=".7">
-      {[1, 0.86, 0.72, 0.58, 0.44, 0.3].map((s) => (
-        <g key={s} transform={`translate(100 100) scale(${s}) translate(-100 -100)`}>
-          {[45, 135, 225, 315].map((r) => (
-            <path key={r} transform={`rotate(${r} 100 100)`} vectorEffect="non-scaling-stroke" d="M100 100C60 92 50 62 66 40C82 18 120 18 134 40C148 62 140 92 100 100Z" />
-          ))}
+      {[1.12, 0.96, 0.8, 0.64, 0.48, 0.32].map((s) => (
+        <g key={s} transform={`translate(102 100) scale(${s}) translate(-102 -100)`}>
+          <rect x="34" y="22" width="56" height="156" rx="28" vectorEffect="non-scaling-stroke" />
+          <path d="M98 98V66Q98 22 142 22H170V54Q170 98 126 98Z" vectorEffect="non-scaling-stroke" />
+          <path d="M98 102H126Q170 102 170 146V178H142Q98 178 98 134Z" vectorEffect="non-scaling-stroke" />
         </g>
       ))}
     </svg>
@@ -69,7 +68,7 @@ export function Hero() {
           <em><Send size={12} /> Delivered by email</em>
         </motion.div>
         <motion.div className="kh-float kh-float-c" style={{ x: rightX }} initial={still ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}>
-          <KredoBloom size={30} /> <b>Paid in full</b>
+          <KredoMark className="kh-float-mark" /> <b>Paid in full</b>
         </motion.div>
 
         <motion.div className="kh-phone-wrap" style={{ y: phoneY }}>

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { KredoBloom } from "@/components/kredo-bloom"
+import { KredoMark } from "@/components/kredo-logo"
 import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
@@ -115,7 +115,7 @@ export default async function InvoiceDetailPage(
       {invoice.status === "PAID" && (
         <div className="app-panel flex items-center gap-4 rounded-2xl p-4">
           <div className="shrink-0">
-            <KredoBloom size={56} />
+            <KredoMark className="h-12 w-auto" />
           </div>
           <div>
             <p className="font-heading text-base font-bold text-white">You&apos;ve been paid</p>
