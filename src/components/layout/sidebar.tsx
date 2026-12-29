@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
-import { LayoutDashboard, Users, FileText, Receipt, Clock, Wallet, Briefcase, Inbox, Settings, LogOut } from "lucide-react"
+import { LayoutDashboard, Users, FileText, Receipt, Timer, LayoutTemplate, Briefcase, Inbox, Settings, LogOut } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { KredoMark } from "@/components/kredo-logo"
 
@@ -14,8 +14,8 @@ export const navItems = [
   { href: "/projects", label: "Projects", icon: Briefcase },
   { href: "/proposals", label: "Proposals", icon: FileText },
   { href: "/invoices", label: "Invoices", icon: Receipt },
-  { href: "/time", label: "Time tracking", icon: Clock },
-  { href: "/expenses", label: "Expenses", icon: Wallet },
+  { href: "/time", label: "Countdown", icon: Timer },
+  { href: "/templates", label: "Templates", icon: LayoutTemplate },
 ]
 
 export const isActivePath = (pathname: string, href: string) => pathname === href || pathname.startsWith(href + "/")

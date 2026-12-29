@@ -5,11 +5,11 @@ import "./globals.css"
 export const metadata: Metadata = {
   title: "Kredo: The Freelancer OS",
   description:
-    "All-in-one platform for freelancers. Proposals, invoices, time tracking, expenses, and client management.",
+    "All-in-one platform for freelancers. Proposals, invoices, receipts, deadlines and clients in one place.",
   openGraph: {
     title: "Kredo: The Freelancer OS",
     description:
-      "All-in-one platform for freelancers. Proposals, invoices, time tracking, expenses, and client management.",
+      "All-in-one platform for freelancers. Proposals, invoices, receipts, deadlines and clients in one place.",
   },
 }
 

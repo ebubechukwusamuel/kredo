@@ -4,8 +4,6 @@ import { prisma } from "@/lib/db"
 import { SettingsForm } from "@/components/forms/settings-form"
 import { BrandForm } from "@/components/forms/brand-form"
 import { RequestFormSettings } from "@/components/forms/request-form-settings"
-import { DesignPicker } from "@/components/invoice/design-picker"
-import { SAMPLE_INVOICE } from "@/lib/invoice-templates"
 import { PasswordForm } from "@/components/forms/password-form"
 import { Settings, User, Palette, Lock } from "lucide-react"
 import { AlertSettings } from "@/components/forms/alert-settings"
@@ -76,23 +74,6 @@ export default async function SettingsPage() {
       </section>
 
       {/* Invoice design Section */}
-      <section className="app-panel overflow-hidden rounded-2xl">
-        <div className="border-b border-white/[0.06] px-6 py-4">
-          <h2 className="font-heading text-sm font-semibold text-white">Invoice and proposal design</h2>
-          <p className="text-xs text-white/40">The template and colour your clients see on invoices and proposals.</p>
-        </div>
-        <div className="p-4 sm:p-6">
-          <DesignPicker
-            template={user.invoiceTemplate}
-            color={user.brandColor}
-            data={{
-              ...SAMPLE_INVOICE,
-              currency: user.currency,
-              from: { name: user.brandName || user.name || "Your Business", logoUrl: user.logoUrl, company: user.company ?? "", email: user.email, phone: user.phone ?? "", address: user.address ?? "" },
-            }}
-          />
-        </div>
-      </section>
 
       <section className="app-panel overflow-hidden rounded-2xl">
         <div className="border-b border-white/[0.06] px-6 py-4">

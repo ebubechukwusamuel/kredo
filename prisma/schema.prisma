@@ -34,6 +34,7 @@ enum ProjectStatus {
 }
 
 model User {
+  resetSentAt DateTime?
   id              String    @id @default(cuid())
   name            String?
   email           String    @unique
@@ -137,6 +138,7 @@ model Client {
 }
 
 model Project {
+  lastReminderAt DateTime?
   id          String        @id @default(cuid())
   userId      String
   clientId    String
@@ -191,6 +193,7 @@ model Proposal {
 }
 
 model Invoice {
+  deliveryDays Int?
   id         String        @id @default(cuid())
   userId     String
   clientId   String

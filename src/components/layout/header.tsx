@@ -13,7 +13,7 @@ import {
   Users,
   FileText,
   Receipt,
-  Clock,
+ 
 } from "lucide-react"
 import Link from "next/link"
 import { KredoLogo } from "@/components/kredo-logo"
@@ -22,7 +22,6 @@ const quickActions = [
   { href: "/clients/new", label: "Client", icon: Users },
   { href: "/proposals/new", label: "Proposal", icon: FileText },
   { href: "/invoices/new", label: "Invoice", icon: Receipt },
-  { href: "/time", label: "Track time", icon: Clock },
 ]
 
 export function Header({ alerts }: { alerts: number }) {

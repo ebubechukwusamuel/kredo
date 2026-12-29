@@ -5,6 +5,9 @@ import { Providers } from "@/components/providers"
 import { Sidebar } from "@/components/layout/sidebar"
 import { Header } from "@/components/layout/header"
 import { BottomBar } from "@/components/layout/bottom-bar"
+import { DeadlineToasts } from "@/components/deadline-toasts"
+import { InstallPrompt } from "@/components/install-prompt"
+import { daysLeft, leftLabel } from "@/lib/countdown"
 
 export default async function AppLayout({
   children,
@@ -26,6 +29,17 @@ export default async function AppLayout({
 
   const pendingPayments = await prisma.payment.count({ where: { status: "PENDING", invoice: { userId: session.user.id } } })
 
+  const running = await prisma.project.findMany({
+    where: { userId: session.user.id, status: "ACTIVE", deadline: { not: null } },
+    orderBy: { deadline: "asc" },
+    take: 2,
+    select: { id: true, name: true, deadline: true },
+  })
+  const reminders = running.map((p) => {
+    const left = daysLeft(p.deadline!)
+    return { id: p.id, name: p.name, label: leftLabel(left), urgent: left <= 3 }
+  })
+
   return (
     <Providers>
       <div className="app-shell flex h-dvh overflow-hidden">
@@ -41,6 +55,8 @@ export default async function AppLayout({
           </main>
         </div>
         <BottomBar pendingRequests={pendingRequests} pendingPayments={pendingPayments} />
+        <DeadlineToasts reminders={reminders} />
+        <InstallPrompt />
       </div>
     </Providers>
   )

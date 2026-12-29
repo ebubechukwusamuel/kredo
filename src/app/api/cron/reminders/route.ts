@@ -3,12 +3,16 @@ import { formatMoney } from "@/lib/money"
 import { confirmedTotal } from "@/lib/payments"
 import { schedule } from "@/lib/plan"
 import { sendEmail, clientNoticeEmail, getBaseUrl } from "@/lib/email"
+import { daysLeft, leftLabel } from "@/lib/countdown"
+import { pushToUser } from "@/lib/push"
 
 export const maxDuration = 60
 
 // Days left until the due date on which a reminder goes out. Negative means overdue.
 const REMIND_ON = [3, 0, -3, -7, -14, -21, -28]
 const DAY = 86_400_000
+// Days left on a project on which its owner is reminded
+const PROJECT_ON = [14, 7, 5, 3, 2, 1, 0, -1, -3, -7, -14]
 
 // The calendar day in Nigeria, as a number
 const dayOf = (date: Date) => Math.floor((date.getTime() + 3_600_000) / DAY)
@@ -53,7 +57,7 @@ export async function GET(req: Request) {
         lines: [`${next.label} of ${amount} on invoice ${invoice.number} from ${brandName} ${state}.`, "If you have already paid, open the invoice and send your proof of payment."],
         button: "View invoice",
         link: `${getBaseUrl()}/${invoice.user.slug || "freelancer"}/invoice/${invoice.id}`,
-        brandColor: invoice.color || invoice.user.brandColor || "#2F5BFF",
+        brandColor: invoice.user.brandColor || "#2F5BFF",
         brandName,
       })
       await sendEmail({ to: invoice.client.email, subject, html, fromName: brandName, replyTo: invoice.user.email })
@@ -63,5 +67,37 @@ export async function GET(req: Request) {
     }
   }
 
-  return Response.json({ checked: invoices.length, sent })
+  let nudged = 0
+  const projects = await prisma.project.findMany({
+    where: { status: "ACTIVE", deadline: { not: null } },
+    include: { user: true, client: { select: { name: true } } },
+  })
+  for (const project of projects) {
+    const left = daysLeft(project.deadline!)
+    if (!PROJECT_ON.includes(left)) continue
+    const claimed = await prisma.project.updateMany({
+      where: { id: project.id, OR: [{ lastReminderAt: null }, { lastReminderAt: { lt: new Date(today * DAY - 3_600_000) } }] },
+      data: { lastReminderAt: new Date() },
+    })
+    if (!claimed.count) continue
+    try {
+      await pushToUser(project.userId, { title: project.name, body: `${leftLabel(left)} for ${project.client.name}`, url: "/time" })
+      const { subject, html } = clientNoticeEmail({
+        subject: `${leftLabel(left)}: ${project.name}`,
+        heading: leftLabel(left),
+        clientName: project.user.name || "there",
+        lines: [`${project.name} for ${project.client.name}.`, "Open your countdown to change the date or mark it as delivered."],
+        button: "Open countdown",
+        link: `${getBaseUrl()}/time`,
+        brandColor: project.user.brandColor || "#2F5BFF",
+        brandName: "Kredo",
+      })
+      await sendEmail({ to: project.user.email, subject, html, fromName: "Kredo" })
+      nudged++
+    } catch (e) {
+      console.error("[PROJECT REMINDER] Failed:", project.id, e)
+    }
+  }
+
+  return Response.json({ checked: invoices.length, sent, nudged })
 }

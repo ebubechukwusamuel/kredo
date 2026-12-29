@@ -210,6 +210,11 @@ export function InvoiceForm({
 
       <div className="grid gap-4 md:grid-cols-2">
         <div className="space-y-2">
+          <label htmlFor="deliveryDays" className="text-sm font-medium">Days to deliver</label>
+          <input id="deliveryDays" name="deliveryDays" type="number" inputMode="numeric" min="1" max="730" defaultValue={14} className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm" />
+          <p className="text-xs text-white/45">The countdown starts when the first payment is confirmed.</p>
+        </div>
+        <div className="space-y-2">
           <label htmlFor="dueDate" className="text-sm font-medium">
             Due Date
           </label>

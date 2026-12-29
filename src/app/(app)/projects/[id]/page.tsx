@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
+import { daysLeft, leftLabel } from "@/lib/countdown"
 import { userCurrency } from "@/lib/currency"
 import { Button } from "@/components/ui/button"
 import { ProjectDetailActions } from "@/components/forms/project-detail-actions"
@@ -42,19 +43,12 @@ export default async function ProjectDetailPage(
       invoices: {
         take: 5,
         orderBy: { createdAt: "desc" },
-        select: { id: true, number: true, status: true, total: true },
+        select: { id: true, number: true, status: true, total: true, currency: true },
       },
     },
   })
 
   if (!project) notFound()
-
-  const timeSum = await prisma.timeEntry.aggregate({
-    where: { projectId: id, userId: session.user.id, endedAt: { not: null } },
-    _sum: { duration: true },
-  })
-
-  const totalHours = Math.round((timeSum._sum.duration ?? 0) / 3600)
 
   return (
     <div className="page-shell page-stack max-w-6xl">
@@ -115,9 +109,9 @@ export default async function ProjectDetailPage(
         <div className="metric-card">
           <p className="flex items-center gap-2 text-xs font-bold text-white/42 uppercase tracking-wider">
             <Clock className="h-4 w-4 text-blue-300" />
-            Time Tracked
+            Countdown
           </p>
-          <p className="mt-2 text-xl font-bold text-white">{totalHours}h</p>
+          <p className="mt-2 text-xl font-bold text-white">{project.status === "COMPLETED" ? "Delivered" : project.deadline ? leftLabel(daysLeft(project.deadline)) : "Not started"}</p>
         </div>
         <div className="metric-card">
           <p className="flex items-center gap-2 text-xs font-bold text-white/42 uppercase tracking-wider">
@@ -192,7 +186,7 @@ export default async function ProjectDetailPage(
                 >
                   <span>{inv.number}</span>
                   <span className="text-white/42">
-                    ${inv.total.toFixed(0)}
+                    {formatMoney(inv.total, inv.currency)}
                   </span>
                 </Link>
               ))}

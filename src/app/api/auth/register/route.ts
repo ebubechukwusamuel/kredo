@@ -2,10 +2,13 @@ import { NextResponse } from "next/server"
 import { hash } from "bcryptjs"
 import { prisma } from "@/lib/db"
 import { signIn } from "@/lib/auth"
+import { findByEmail } from "@/lib/find-user"
 
 export async function POST(req: Request) {
   try {
-    const { name, email, password } = await req.json()
+    const body = await req.json()
+    const { name, password } = body
+    const email = String(body.email ?? "").trim().toLowerCase()
 
     if (!name || !email || !password) {
       return NextResponse.json(
@@ -21,7 +24,7 @@ export async function POST(req: Request) {
       )
     }
 
-    const existing = await prisma.user.findUnique({ where: { email } })
+    const existing = await findByEmail(email)
     if (existing) {
       return NextResponse.json(
         { error: "An account with this email already exists" },

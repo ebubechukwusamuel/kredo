@@ -4,19 +4,14 @@ import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
 import { userCurrency } from "@/lib/currency"
 import { confirmedTotal } from "@/lib/payments"
-import { ArrowUpRight, Play } from "lucide-react"
+import { ArrowUpRight, Timer } from "lucide-react"
+import { daysLeft, leftLabel } from "@/lib/countdown"
 import { InvoiceTiles, type TileInvoice } from "@/components/dashboard/invoice-tiles"
 
 type Money = { amount: number; currency: string; date: Date }
 
 const monthKey = (d: Date) => d.getUTCFullYear() * 12 + d.getUTCMonth()
 const dayLabel = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" })
-
-function hours(seconds: number) {
-  const h = Math.floor(seconds / 3600)
-  const m = Math.floor((seconds % 3600) / 60)
-  return h ? `${h}h ${m}m` : `${m}m`
-}
 
 // Big figure in the user's currency; anything in other currencies is listed underneath
 function split(rows: { amount: number; currency: string }[], main: string) {
@@ -58,20 +53,17 @@ export default async function DashboardPage() {
   const currency = await userCurrency(userId)
   const now = new Date()
 
-  const [invoices, expenses, projects, timeEntries, clientCount, projectCount, proposalCount, requestCount, activeTimer] = await Promise.all([
+  const [invoices, projects, clientCount, projectCount, proposalCount, requestCount] = await Promise.all([
     prisma.invoice.findMany({
       where: { userId },
       orderBy: { createdAt: "desc" },
       include: { client: { select: { name: true } }, payments: { select: { status: true, amount: true, confirmedAt: true, date: true } } },
     }),
-    prisma.expense.findMany({ where: { userId }, select: { amount: true, currency: true, date: true } }),
-    prisma.project.findMany({ where: { userId, deadline: { not: null }, status: { in: ["ACTIVE", "ON_HOLD"] } }, select: { id: true, name: true, deadline: true } }),
-    prisma.timeEntry.findMany({ where: { userId, date: { gte: new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)) } }, select: { duration: true, billable: true } }),
+    prisma.project.findMany({ where: { userId, deadline: { not: null }, status: { in: ["ACTIVE", "ON_HOLD"] } }, orderBy: { deadline: "asc" }, select: { id: true, name: true, deadline: true } }),
     prisma.client.count({ where: { userId } }),
     prisma.project.count({ where: { userId } }),
     prisma.proposal.count({ where: { userId } }),
     prisma.projectRequest.count({ where: { userId, status: "PENDING" } }),
-    prisma.timeEntry.findFirst({ where: { userId, endedAt: null }, include: { project: { select: { name: true } } } }),
   ])
 
   const received: Money[] = []
@@ -106,17 +98,15 @@ export default async function DashboardPage() {
       note: unpaid && inv.dueDate ? `${words[status]}, due ${dayLabel(inv.dueDate)}` : words[status],
     })
   }
-  for (const p of projects) due.push({ date: p.deadline!, title: `${p.name} deadline`, href: `/projects/${p.id}` })
+  for (const p of projects) due.push({ date: p.deadline!, title: `${p.name} deadline`, href: "/time" })
 
   const thisMonth = monthKey(now)
   const series = (rows: Money[], code: string) =>
     Array.from({ length: 6 }, (_, i) => rows.filter((r) => r.currency === code && monthKey(r.date) === thisMonth - 5 + i).reduce((s, r) => s + r.amount, 0))
 
-  const cost: Money[] = expenses
   const columns = [
     { title: "Money in", rows: received, color: "#FFB800", href: "/invoices", foot: "Confirmed payments" },
     { title: "Still owed", rows: owed, color: "#FF7A5C", href: "/invoices", foot: "By date invoiced" },
-    { title: "Money out", rows: cost, color: "#7C9BFF", href: "/expenses", foot: "Expenses" },
   ].map((c) => {
     const total = split(c.rows, currency)
     return { ...c, total, points: series(c.rows, total.code) }
@@ -125,9 +115,6 @@ export default async function DashboardPage() {
   const inMain = split(received, currency)
   const owedMain = owed.filter((r) => r.currency === inMain.code).reduce((s, r) => s + r.amount, 0)
   const collected = inMain.value + owedMain > 0 ? Math.round((inMain.value / (inMain.value + owedMain)) * 100) : 0
-
-  const worked = timeEntries.reduce((s, t) => s + t.duration, 0)
-  const billable = timeEntries.filter((t) => t.billable).reduce((s, t) => s + t.duration, 0)
 
   // Calendar for the current month, weeks starting on Sunday
   const year = now.getUTCFullYear()
@@ -162,7 +149,7 @@ export default async function DashboardPage() {
             <h1 className="text-lg font-bold text-white">Money</h1>
             <span className="rounded-full bg-white/[0.07] px-4 py-2 text-xs font-semibold text-white/70">Last 6 months</span>
           </div>
-          <div className="grid flex-1 gap-5 sm:grid-cols-3">
+          <div className="grid flex-1 gap-5 sm:grid-cols-2">
             {columns.map((c) => (
               <Link key={c.title} href={c.href} className="group flex min-w-0 flex-col">
                 <p className="flex items-center justify-between text-sm font-semibold text-white/80">
@@ -226,24 +213,19 @@ export default async function DashboardPage() {
           </div>
         </section>
 
-        <section className="tile flex flex-col justify-between gap-4 p-5">
-          <div>
-            <h2 className="text-lg font-bold text-white">Time this month</h2>
-            <p className="mt-2 text-3xl font-extrabold text-white">{hours(worked)}</p>
-          </div>
-          <div>
-            <div className="mb-2 flex justify-between text-xs text-white/55">
-              <span>Billable</span>
-              <span>{hours(billable)}</span>
-            </div>
-            <div className="h-3 overflow-hidden rounded-full bg-[#1f2024]">
-              <div className="h-full rounded-full bg-[#2F5BFF]" style={{ width: worked ? `${(billable / worked) * 100}%` : 0 }} />
-            </div>
-          </div>
-          <Link href="/time" className="flex items-center justify-between gap-2 rounded-2xl bg-[#1f2024] px-4 py-3 text-sm font-semibold text-white">
-            <span className="truncate">{activeTimer ? `Timer running: ${activeTimer.project?.name ?? "General work"}` : "Start a timer"}</span>
-            <Play className={`h-4 w-4 shrink-0 ${activeTimer ? "fill-[#FFB800] text-[#FFB800]" : ""}`} />
-          </Link>
+        <section className="tile flex flex-col gap-2 p-5">
+          <h2 className="mb-1 text-lg font-bold text-white">Countdown</h2>
+          {projects.length === 0 && <p className="text-sm text-white/55">Starts when a client&apos;s first payment is confirmed.</p>}
+          {projects.slice(0, 3).map((p) => {
+            const left = daysLeft(p.deadline!, now)
+            return (
+              <Link key={p.id} href="/time" className="flex items-center justify-between gap-3 rounded-2xl bg-[#1f2024] px-4 py-3 text-sm">
+                <span className="truncate font-semibold text-white">{p.name}</span>
+                <span className={`shrink-0 text-xs font-bold ${left < 0 ? "text-[#FF7A5C]" : left <= 3 ? "text-[#FFB800]" : "text-white/55"}`}>{leftLabel(left)}</span>
+              </Link>
+            )
+          })}
+          <Link href="/time" className="mt-auto flex items-center gap-2 pt-1 text-xs font-semibold text-[#7C9BFF]"><Timer className="h-4 w-4" /> See all countdowns</Link>
         </section>
 
         <section className="grid grid-cols-2 gap-3">

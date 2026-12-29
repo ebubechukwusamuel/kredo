@@ -79,14 +79,14 @@ export function BrandForm({
           <label htmlFor="slug" className="text-sm font-medium">
             Custom link name
           </label>
-          <div className="flex items-center gap-1 rounded-lg border border-input bg-background px-3 text-sm text-muted-foreground">
+          <div className="flex flex-col rounded-lg border border-input bg-background px-3 py-2 text-sm text-muted-foreground sm:flex-row sm:items-center sm:gap-1 sm:py-0">
             <span className="shrink-0">kredo-gray.vercel.app/</span>
             <input
               id="slug"
               name="slug"
               defaultValue={user.slug ?? ""}
               placeholder="your-name"
-              className="flex h-9 min-w-0 flex-1 bg-transparent outline-none"
+              className="flex h-9 w-full min-w-0 bg-transparent outline-none sm:flex-1"
             />
           </div>
         </div>

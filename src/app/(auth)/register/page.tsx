@@ -19,10 +19,9 @@ export default function RegisterPage() {
     const name = formData.get("name") as string
     const email = formData.get("email") as string
     const password = formData.get("password") as string
-    const confirmPassword = formData.get("confirmPassword") as string
 
-    if (password !== confirmPassword) {
-      setError("Passwords do not match")
+    if (password.length < 8) {
+      setError("Use at least 8 characters for your password")
       setLoading(false)
       return
     }
@@ -73,7 +72,7 @@ export default function RegisterPage() {
           }}
         />
         <Field id="password" name="password" type="password" label="Password" autoComplete="new-password" />
-        <Field id="confirmPassword" name="confirmPassword" type="password" label="Confirm password" autoComplete="new-password" />
+        <p className="au-hint">At least 8 characters. Tap the eye to check what you typed.</p>
         {error && <p role="alert" className="au-error">{error}</p>}
         <button type="submit" disabled={loading} className="au-primary">
           {loading ? "Creating account..." : "Create account"}

@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button"
 import { InvoiceActions } from "@/components/forms/invoice-actions"
 import { ArrowLeft, Calendar, DollarSign, Receipt } from "lucide-react"
 import QRCode from "qrcode"
-import { DesignPicker } from "@/components/invoice/design-picker"
+import { DocumentPreview } from "@/components/invoice/document-preview"
 import { defaultTerms } from "@/lib/invoice-templates"
 import { paymentTerm, planOf, schedule } from "@/lib/plan"
 import { PlanPanel } from "@/components/invoice/plan-editor"
@@ -276,11 +276,10 @@ export default async function InvoiceDetailPage(
       </div>
 
       <section className="app-panel rounded-2xl p-4 sm:p-5">
-        <h2 className="no-print mb-3 font-heading text-base font-bold text-white">Invoice design</h2>
-        <DesignPicker
-          invoiceId={invoice.id}
-          template={invoice.template || user?.invoiceTemplate || "classic"}
-          color={invoice.color || brandColor}
+        <h2 className="no-print mb-3 font-heading text-base font-bold text-white">What your client sees</h2>
+        <DocumentPreview
+          template={user?.invoiceTemplate || "classic"}
+          color={brandColor}
           qr={qrDataUrl}
           data={{
             number: invoice.number,

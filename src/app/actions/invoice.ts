@@ -9,6 +9,7 @@ import { sendEmail, invoiceEmail, receiptEmail, getBaseUrl } from "@/lib/email"
 import { confirmedTotal, covers } from "@/lib/payments"
 import { cleanPlan, defaultPlan, schedule } from "@/lib/plan"
 import { receiptPdf } from "@/lib/receipt"
+import { startCountdown } from "@/lib/countdown"
 
 function generateInvoiceNumber() {
   const year = new Date().getFullYear()
@@ -56,6 +57,9 @@ export async function createInvoice(formData: FormData) {
     if (!ownedRequest) throw new Error("Request not found")
   }
 
+  const days = Math.round(Number(formData.get("deliveryDays")))
+  const deliveryDays = days >= 1 && days <= 730 ? days : null
+
   const planInput = formData.get("plan") as string | null
   let plan = defaultPlan()
   if (planInput) {
@@ -80,6 +84,7 @@ export async function createInvoice(formData: FormData) {
       terms: terms || null,
       status: "SENT",
       plan,
+      deliveryDays,
       items: {
         create: items,
       },
@@ -316,6 +321,13 @@ export async function confirmPayment(paymentId: string) {
     })
   }
 
+  // The first confirmed payment starts the delivery countdown
+  try {
+    await startCountdown(invoice.id)
+  } catch (e) {
+    console.error("[COUNTDOWN] Failed to start:", invoice.id, e)
+  }
+
   // Send the receipt, with its PDF, to the client
   if (invoice.client?.email) {
     const brandName = invoice.user.brandName || invoice.user.name || "Freelancer"
@@ -329,7 +341,7 @@ export async function confirmPayment(paymentId: string) {
         balance: isFullPayment ? undefined : formatMoney(invoice.total - paidSoFar, invoice.currency),
         nextLabel: schedule(invoice, paidSoFar).next?.label,
         receiptLink: `${getBaseUrl()}/api/receipt/${paymentId}`,
-        brandColor: invoice.color || invoice.user.brandColor || "#2F5BFF",
+        brandColor: invoice.user.brandColor || "#2F5BFF",
         brandName,
       })
       await sendEmail({

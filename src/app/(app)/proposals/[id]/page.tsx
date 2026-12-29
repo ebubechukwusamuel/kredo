@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db"
 import { Button } from "@/components/ui/button"
 import { ProposalActions } from "@/components/forms/proposal-actions"
 import { ArrowLeft, Calendar, DollarSign } from "lucide-react"
-import { DesignPicker } from "@/components/invoice/design-picker"
+import { DocumentPreview } from "@/components/invoice/document-preview"
 import { proposalData } from "@/lib/proposal-document"
 import { formatMoney } from "@/lib/money"
 
@@ -119,11 +119,8 @@ export default async function ProposalDetailPage(
       </div>
 
       <section className="app-panel rounded-2xl p-4 sm:p-6">
-        <div className="no-print mb-4">
-          <h2 className="font-heading text-sm font-semibold text-white">Proposal design</h2>
-          <p className="text-xs text-white/40">This is what your client sees. The design you save here is used for your invoices too.</p>
-        </div>
-        <DesignPicker
+        <h2 className="no-print mb-3 font-heading text-base font-bold text-white">What your client sees</h2>
+        <DocumentPreview
           data={proposalData(proposal, owner, proposal.client)}
           template={owner.invoiceTemplate}
           color={owner.brandColor || "#2F5BFF"}

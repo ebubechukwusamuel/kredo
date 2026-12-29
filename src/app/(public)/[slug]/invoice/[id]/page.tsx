@@ -37,7 +37,7 @@ export default async function InvoicePaymentPage(
   }
 
   const { stages, due } = schedule(invoice, paid)
-  const color = invoice.color || user.brandColor || "#2F5BFF"
+  const color = user.brandColor || "#2F5BFF"
   const longDate = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
   // The newest report, if it was not found, carries the note the client should see
   const latest = [...invoice.payments].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]
@@ -61,7 +61,7 @@ export default async function InvoicePaymentPage(
         paid,
         issuedOn: (invoice.issuedDate || invoice.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
         dueOn: invoice.dueDate ? invoice.dueDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : null,
-        template: invoice.template || user.invoiceTemplate,
+        template: user.invoiceTemplate,
       }}
       client={{
         name: clientData.name,

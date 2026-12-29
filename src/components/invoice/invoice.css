@@ -2,6 +2,9 @@
 .inv {
   --ink: #17181c; --soft: #5d606a; --rule: #e4e5ea; --paper: #fff; --pad: 56px;
   --tint: color-mix(in srgb, var(--c) 9%, #fff);
+  --deep: color-mix(in srgb, var(--c) 38%, #000);
+  --light: color-mix(in srgb, var(--c) 45%, #fff);
+  --wash: color-mix(in srgb, var(--c) 4%, #fff);
   position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column;
   min-height: 1100px; padding: var(--pad); background: var(--paper); color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif; font-size: 13px; line-height: 1.55; text-align: left;
@@ -66,7 +69,7 @@
   display: block; top: 0; bottom: 0; left: 0; width: 66px; background-color: var(--tint);
   background-image:
     radial-gradient(circle at 0 0, var(--c) 32px, transparent 33px),
-    linear-gradient(135deg, transparent 50%, #f5b324 50%),
+    linear-gradient(135deg, transparent 50%, var(--light) 50%),
     radial-gradient(circle at 50% 100%, var(--c) 32px, transparent 33px);
   background-size: 66px 198px, 66px 198px, 66px 198px;
   background-position: 0 0, 0 66px, 0 132px;
@@ -87,14 +90,14 @@
 .t-crimson .inv-title { color: var(--ink); text-transform: uppercase; font-size: 52px; }
 .t-crimson .inv-parties { border-bottom: 2px solid var(--c); padding-bottom: 22px; }
 .t-crimson .inv-items th { color: var(--c); border-bottom: 0; }
-.t-crimson .inv-items tbody tr:nth-child(odd) td { border-block: 1px solid var(--rule); background: #fafafb; }
+.t-crimson .inv-items tbody tr:nth-child(odd) td { border-block: 1px solid var(--rule); background: var(--wash); }
 .t-crimson .inv-sum .inv-total { background: var(--c); color: var(--on); border: 0; padding: 12px; text-transform: uppercase; }
 .t-crimson .inv-foot { background: var(--c); color: var(--on); margin-inline: calc(var(--pad) * -1); padding: 26px var(--pad); margin-top: auto; }
 .t-crimson .inv-foot > span { color: var(--on); }
 .t-crimson .inv-extra { margin-bottom: 36px; }
 
 /* Soft: quiet tinted paper with pill table head */
-.t-soft { --paper: #f6f6f8; }
+.t-soft { --paper: var(--wash); }
 .t-soft .inv-head { grid-template-areas: "title brand" "meta brand"; border-bottom: 1px solid var(--rule); padding-bottom: 24px; }
 .t-soft .inv-title { justify-self: start; }
 .t-soft .inv-title::after { content: "."; }
@@ -108,31 +111,31 @@
 .t-soft .inv-sum .inv-total { border-color: var(--c); color: var(--c); font-size: 24px; }
 
 /* Orbit: soft circles of the brand colour */
-.t-orbit { --paper: #fbf9f6; }
+.t-orbit { --paper: var(--wash); }
 .t-orbit .inv-deco i { display: block; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--c) 55%, transparent), transparent 70%); }
 .t-orbit .inv-deco i:nth-child(1) { width: 440px; height: 440px; top: -190px; right: -130px; }
 .t-orbit .inv-deco i:nth-child(2) { width: 380px; height: 380px; bottom: 120px; left: -220px; }
 .t-orbit .inv-deco i:nth-child(3) { width: 340px; height: 340px; bottom: -200px; right: 60px; }
 .t-orbit .inv-title { color: var(--ink); font-size: 56px; }
 .t-orbit .inv-items th { border-block: 2px solid var(--ink); color: var(--ink); }
-.t-orbit .inv-items tbody tr:nth-child(even) td { background: rgba(0,0,0,0.04); }
+.t-orbit .inv-items tbody tr:nth-child(even) td { background: var(--tint); }
 .t-orbit .inv-sum .inv-total { border: 0; font-size: 26px; }
-.t-orbit .inv-foot { background: #232327; color: #fff; border-radius: 0 99px 99px 0; margin-left: calc(var(--pad) * -1); margin-right: 80px; padding: 24px 56px 24px var(--pad); margin-top: auto; }
-.t-orbit .inv-foot > span { color: #d8d8dc; }
+.t-orbit .inv-foot { background: var(--deep); color: #fff; border-radius: 0 99px 99px 0; margin-left: calc(var(--pad) * -1); margin-right: 80px; padding: 24px 56px 24px var(--pad); margin-top: auto; }
+.t-orbit .inv-foot > span { color: var(--tint); }
 
 /* Corporate: monochrome with a grey address block */
 .t-mono .inv-head { grid-template-areas: "brand title" "brand meta"; }
 .t-mono .inv-brand { flex-direction: row; align-items: center; gap: 12px; }
 .t-mono .inv-brand::before { content: ""; width: 34px; height: 34px; background: var(--c); flex-shrink: 0; }
 .t-mono .inv-title { color: var(--ink); text-transform: uppercase; font-size: 34px; }
-.t-mono .inv-parties { background: #f1f1f3; padding: 26px; }
+.t-mono .inv-parties { background: var(--tint); padding: 26px; }
 .t-mono h3 { color: var(--ink); }
 .t-mono .inv-items th { border-block: 1.5px solid var(--ink); color: var(--ink); }
 .t-mono .inv-sum .inv-total { background: repeating-linear-gradient(135deg, var(--tint) 0 5px, transparent 5px 9px); border: 0; font-size: 26px; font-weight: 500; padding-block: 16px; }
 .t-mono .inv-foot { border-top: 1px solid var(--rule); }
 
 /* Spine: the title runs up a side column */
-.t-spine { --paper: #f7f4ee; padding-left: 190px; }
+.t-spine { --paper: var(--wash); padding-left: 190px; }
 .t-spine .inv-deco i:first-child { display: block; top: 0; bottom: 0; left: 0; width: 140px; background: var(--tint); border-right: 2px solid var(--c); }
 .t-spine .inv-head { grid-template-columns: 1fr; grid-template-areas: "brand" "meta"; justify-items: end; }
 .t-spine .inv-brand { align-items: flex-end; text-align: right; }
@@ -152,18 +155,18 @@
 .t-swiss .inv-sum .inv-total { border-top: 1.5px solid var(--ink); color: var(--c); }
 
 /* Midnight: dark header block */
-.t-midnight .inv-head { background: #111217; color: #fff; margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 0; padding: 52px var(--pad) 36px; border-bottom: 8px solid var(--c); }
+.t-midnight .inv-head { background: var(--deep); color: #fff; margin: calc(var(--pad) * -1) calc(var(--pad) * -1) 0; padding: 52px var(--pad) 36px; border-bottom: 8px solid var(--c); }
 .t-midnight .inv-title { color: #fff; }
-.t-midnight .inv-brand-sub, .t-midnight .inv-meta dt { color: #a9abb5; }
+.t-midnight .inv-brand-sub, .t-midnight .inv-meta dt { color: var(--light); }
 .t-midnight .inv-items th { border-bottom: 2px solid var(--c); color: var(--ink); }
-.t-midnight .inv-sum .inv-total { background: #111217; color: #fff; border: 0; border-radius: 10px; padding: 14px 12px; }
+.t-midnight .inv-sum .inv-total { background: var(--deep); color: #fff; border: 0; border-radius: 10px; padding: 14px 12px; }
 
 /* Ledger: ruled like an accounts book */
-.t-ledger { --paper: #fffdf6; font-family: Georgia, "Times New Roman", serif; }
+.t-ledger { --paper: var(--wash); font-family: Georgia, "Times New Roman", serif; }
 .t-ledger .inv-deco i:first-child { display: block; top: 0; bottom: 0; left: 30px; width: 4px; border-inline: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
 .t-ledger .inv-title { font-weight: 400; font-style: italic; letter-spacing: 0; }
 .t-ledger .inv-head { border-bottom: 3px double var(--ink); padding-bottom: 20px; }
-.t-ledger .inv-items th, .t-ledger .inv-items td { border: 1px solid color-mix(in srgb, var(--c) 35%, #ddd); }
+.t-ledger .inv-items th, .t-ledger .inv-items td { border: 1px solid color-mix(in srgb, var(--c) 35%, #fff); }
 .t-ledger .inv-items th { background: var(--tint); color: var(--ink); }
 .t-ledger .inv-sum .inv-total { border-top: 3px double var(--ink); }
 
@@ -235,6 +238,19 @@
   .t-soft .inv-items th:first-child { padding-left: 10px; }
   .t-soft .inv-items th:last-child { padding-right: 10px; }
   .inv-sum, .inv.is-proposal .inv-sum { width: 100%; }
+}
+
+/* Narrow phones: each item becomes its own small block, so amounts are never cut off */
+@container (max-width: 440px) {
+  .inv table.inv-items, .inv .inv-items tbody { display: block; }
+  .inv .inv-items thead { display: none; }
+  .inv .inv-items tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .inv .inv-items thead + tbody tr:first-child { border-top: 2px solid var(--c); }
+  .inv .inv-items td, .inv .inv-items td:first-child { display: block; width: auto; border: 0; background: none; padding: 0; text-align: left; }
+  .inv .inv-items td:first-child { width: 100%; font-weight: 700; }
+  .inv .inv-items td:nth-child(2)::after { content: " ×"; }
+  .inv .inv-items td:nth-child(2), .inv .inv-items td:nth-child(3) { color: var(--soft); }
+  .inv .inv-items td:nth-child(4) { margin-left: auto; font-weight: 700; }
 }
 
 @media print {

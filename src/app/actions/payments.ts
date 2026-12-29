@@ -54,7 +54,7 @@ export async function rejectPayment(paymentId: string, note: string) {
         lines: [`${brandName} checked for your payment of ${formatMoney(payment.amount, invoice.currency)} on invoice ${invoice.number} and has not found it.`, rejectNote],
         button: "Open invoice",
         link: `${getBaseUrl()}/${invoice.user.slug || "freelancer"}/invoice/${invoice.id}`,
-        brandColor: invoice.color || invoice.user.brandColor || "#2F5BFF",
+        brandColor: invoice.user.brandColor || "#2F5BFF",
         brandName,
       })
       await sendEmail({ to: invoice.client.email, subject, html, fromName: brandName, replyTo: invoice.user.email })
