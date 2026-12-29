@@ -10,6 +10,8 @@ import { InstallPrompt } from "@/components/install-prompt"
 import { daysLeft, leftLabel } from "@/lib/countdown"
 import { Announcements } from "@/components/announcements"
 import { isAdminEmail } from "@/lib/admin"
+import { shouldAskRating } from "@/lib/rating"
+import { RatingCard } from "@/components/rating-card"
 
 export default async function AppLayout({
   children,
@@ -43,6 +45,9 @@ export default async function AppLayout({
     take: 3,
     select: { id: true, title: true, body: true },
   })
+  // The admin does not rate their own app
+  const askRating = !isAdminEmail(session.user.email) && (await shouldAskRating(session.user.id))
+
   const reminders = running.map((p) => {
     const left = daysLeft(p.deadline!)
     return { id: p.id, name: p.name, label: leftLabel(left), urgent: left <= 3 }
@@ -67,7 +72,7 @@ export default async function AppLayout({
         </div>
         <BottomBar pendingRequests={pendingRequests} pendingPayments={pendingPayments} />
         <DeadlineToasts reminders={reminders} />
-        <InstallPrompt />
+        {askRating ? <RatingCard /> : <InstallPrompt />}
       </div>
     </Providers>
   )

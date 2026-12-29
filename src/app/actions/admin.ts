@@ -85,3 +85,10 @@ export async function clearErrors() {
   await prisma.appError.deleteMany({})
   revalidatePath("/admin", "layout")
 }
+
+export async function setRatingShown(userId: string, approved: boolean) {
+  await requireAdmin()
+  // Only what the person agreed to share can be approved
+  await prisma.rating.updateMany({ where: { userId, ...(approved ? { mayShow: true } : {}) }, data: { approved } })
+  revalidatePath("/admin", "layout")
+}
