@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
 import { moneyTotals, recentActivity } from "@/lib/admin-data"
 import { Amounts, Feed, Stat, Title } from "@/components/admin/parts"
@@ -6,6 +7,7 @@ import { Live } from "@/components/admin/live"
 const DAY = 86_400_000
 
 export default async function AdminHome() {
+  await requireAdmin()
   const since = (days: number) => new Date(Date.now() - days * DAY)
   const [users, fresh, active, invoices, proposals, waiting, errors, money, joined, activity] = await Promise.all([
     prisma.user.count(),

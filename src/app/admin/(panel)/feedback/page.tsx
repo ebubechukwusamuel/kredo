@@ -1,9 +1,11 @@
+import { requireAdmin } from "@/lib/admin"
 import Link from "next/link"
 import { prisma } from "@/lib/db"
 import { setFeedbackDone, setRatingShown } from "@/app/actions/admin"
 import { Title, when } from "@/components/admin/parts"
 
 export default async function AdminFeedback() {
+  await requireAdmin()
   const items = await prisma.feedback.findMany({ orderBy: [{ doneAt: { sort: "desc", nulls: "first" } }, { createdAt: "desc" }], take: 200, include: { user: { select: { name: true, email: true } } } })
   const ratings = await prisma.rating.findMany({ orderBy: { updatedAt: "desc" }, take: 200, include: { user: { select: { name: true, email: true } } } })
   const average = ratings.length ? (ratings.reduce((sum, r) => sum + r.stars, 0) / ratings.length).toFixed(1) : null

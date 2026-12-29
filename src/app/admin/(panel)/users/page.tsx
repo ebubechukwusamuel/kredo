@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/admin"
 import Link from "next/link"
 import { prisma } from "@/lib/db"
 import { Title, when } from "@/components/admin/parts"
 
 export default async function AdminUsers(props: { searchParams: Promise<{ q?: string }> }) {
+  await requireAdmin()
   const q = (await props.searchParams).q?.trim() ?? ""
   const has = { contains: q, mode: "insensitive" as const }
   const users = await prisma.user.findMany({

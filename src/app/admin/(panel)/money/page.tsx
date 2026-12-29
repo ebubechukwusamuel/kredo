@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/admin"
 import Link from "next/link"
 import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
@@ -5,6 +6,7 @@ import { moneyTotals } from "@/lib/admin-data"
 import { Amounts, Stat, Title, when } from "@/components/admin/parts"
 
 export default async function AdminMoney() {
+  await requireAdmin()
   const [money, payments] = await Promise.all([
     moneyTotals(),
     prisma.payment.findMany({

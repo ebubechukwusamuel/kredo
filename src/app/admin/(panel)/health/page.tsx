@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
 import { clearErrors } from "@/app/actions/admin"
 import { Title, when } from "@/components/admin/parts"
 
 export default async function AdminHealth() {
+  await requireAdmin()
   const errors = await prisma.appError.findMany({ orderBy: { createdAt: "desc" }, take: 100 })
   const checks: [string, boolean][] = [
     ["Database", true],

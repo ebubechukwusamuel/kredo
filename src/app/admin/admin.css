@@ -74,3 +74,5 @@
 }
 @media (prefers-reduced-motion: reduce) { .ad-side { transition: none; } }
 .ad-stat strong span { font-size: 15px; color: inherit; white-space: nowrap; }
+.ad .ad-out { align-self: flex-start; margin: 8px 14px 0; }
+@media (max-width: 860px) { .ad-me { display: none; } }

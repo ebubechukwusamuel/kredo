@@ -7,7 +7,8 @@ import { prisma } from "@/lib/db"
 import { KredoMark } from "@/components/kredo-logo"
 import { AdminDrawer } from "@/components/admin/drawer"
 import { AdminNav } from "@/components/admin/nav"
-import "./admin.css"
+import "../admin.css"
+import { AdminSignOut } from "@/components/admin/sign-out"
 
 export const metadata: Metadata = { title: "Kredo admin", robots: { index: false, follow: false } }
 export const dynamic = "force-dynamic"
@@ -25,6 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         <AdminNav feedback={feedback} />
         <Link href="/dashboard" className="ad-back">Back to my Kredo</Link>
         <p className="ad-me">{admin.email}</p>
+        <AdminSignOut />
       </AdminDrawer>
       <main className="ad-main">{children}</main>
     </div>

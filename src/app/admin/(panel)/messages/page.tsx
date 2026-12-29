@@ -1,8 +1,10 @@
+import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
 import { deleteMessage, sendMessage } from "@/app/actions/admin"
 import { Title, when } from "@/components/admin/parts"
 
 export default async function AdminMessages(props: { searchParams: Promise<{ sent?: string }> }) {
+  await requireAdmin()
   const { sent } = await props.searchParams
   const [messages, users] = await Promise.all([
     prisma.message.findMany({ orderBy: { createdAt: "desc" }, take: 50, include: { user: { select: { email: true } }, _count: { select: { reads: true } } } }),

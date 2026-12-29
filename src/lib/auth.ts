@@ -5,6 +5,7 @@ import { compare } from "bcryptjs"
 import { prisma } from "./db"
 import { findByEmail } from "./find-user"
 import { logActivity } from "./log"
+import { isAdminEmail } from "./admin-email"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -24,11 +25,21 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         if (!user || !user.password || user.suspendedAt) return null
 
+        // The admin account locks for 15 minutes after 8 wrong passwords, against guessing
+        const admin = isAdminEmail(user.email)
+        if (admin) {
+          const misses = await prisma.activity.count({ where: { userId: user.id, type: "admin-failed", createdAt: { gt: new Date(Date.now() - 900_000) } } })
+          if (misses >= 8) return null
+        }
+
         const isValid = await compare(
           credentials.password as string,
           user.password,
         )
-        if (!isValid) return null
+        if (!isValid) {
+          if (admin) await logActivity(user.id, "admin-failed", "Wrong password on the admin account")
+          return null
+        }
 
         return {
           id: user.id,

@@ -1,13 +1,14 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/db"
-import { isAdminEmail } from "@/lib/admin"
+import { isAdminEmail, requireAdmin } from "@/lib/admin"
 import { formatMoney } from "@/lib/money"
 import { moneyTotals, recentActivity } from "@/lib/admin-data"
 import { deleteUser, sendMessage, setSuspended } from "@/app/actions/admin"
 import { Amounts, Feed, Stat, Title, when } from "@/components/admin/parts"
 
 export default async function AdminUser(props: { params: Promise<{ id: string }>; searchParams: Promise<{ wrong?: string }> }) {
+  await requireAdmin()
   const { id } = await props.params
   const { wrong } = await props.searchParams
   const user = await prisma.user.findUnique({

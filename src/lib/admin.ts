@@ -1,15 +1,12 @@
-import { notFound } from "next/navigation"
+import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
+import { isAdminEmail } from "@/lib/admin-email"
 
-/** The one account that may open /admin. With ADMIN_EMAIL unset, nobody can. */
-export function isAdminEmail(email?: string | null) {
-  const admin = process.env.ADMIN_EMAIL?.trim().toLowerCase()
-  return !!admin && email?.trim().toLowerCase() === admin
-}
+export { isAdminEmail }
 
-/** Call at the top of every admin page and action. Everyone else sees "page not found". */
+/** Call at the top of every admin page and action. A layout alone does not protect a page. */
 export async function requireAdmin() {
   const session = await auth()
-  if (!session?.user?.id || !isAdminEmail(session.user.email)) notFound()
+  if (!session?.user?.id || !isAdminEmail(session.user.email)) redirect("/admin/login")
   return session.user
 }
