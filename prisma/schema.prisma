@@ -58,6 +58,8 @@ model User {
   brandName       String?
   brandColor      String    @default("#2F5BFF")
   logoUrl         String?
+  remindersOn     Boolean @default(true)
+  pushSubscriptions PushSubscription[]
   invoiceTemplate String    @default("classic")
   bankName        String?
   bankAccountName String?
@@ -202,6 +204,9 @@ model Invoice {
   // Own look for this invoice; empty means the owner's default
   template   String?
   color      String?
+  // Payment stages [{label, percent, due}]; empty means deposit then balance
+  plan           Json?
+  lastReminderAt DateTime?
   dueDate    DateTime?
   issuedDate DateTime?
   paidAt     DateTime?
@@ -299,6 +304,11 @@ model Payment {
   status      PaymentStatus @default(PENDING)
   confirmedAt DateTime?
   createdAt   DateTime      @default(now())
+  stageLabel    String?
+  receiptNumber String?
+  rejectedAt    DateTime?
+  rejectNote    String?
+  proof         PaymentProof?
 
   invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
 
@@ -308,6 +318,7 @@ model Payment {
 enum PaymentStatus {
   PENDING
   CONFIRMED
+  REJECTED
 }
 
 model ProjectRequest {
@@ -355,4 +366,29 @@ model RequestFile {
   request ProjectRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
 
   @@index([requestId])
+}
+
+// The screenshot or PDF a client sends when reporting a payment
+model PaymentProof {
+  paymentId String   @id
+  name      String
+  type      String
+  data      Bytes
+  createdAt DateTime @default(now())
+
+  payment Payment @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+}
+
+// A phone or browser that asked for payment notifications
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

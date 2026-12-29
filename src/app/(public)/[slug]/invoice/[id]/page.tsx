@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/db"
 import { confirmedTotal } from "@/lib/payments"
+import { paymentTerm, planOf, schedule } from "@/lib/plan"
+import { defaultTerms } from "@/lib/invoice-templates"
 import { ClientPaymentPage } from "@/components/forms/client-payment-page"
 
 export default async function InvoicePaymentPage(
@@ -34,7 +36,11 @@ export default async function InvoicePaymentPage(
     address: null,
   }
 
-  const remainingBalance = Math.max(invoice.total - paid, 0)
+  const { stages, due } = schedule(invoice, paid)
+  const color = invoice.color || user.brandColor || "#2F5BFF"
+  const longDate = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+  // The newest report, if it was not found, carries the note the client should see
+  const latest = [...invoice.payments].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0]
 
   return (
     <ClientPaymentPage
@@ -42,10 +48,6 @@ export default async function InvoicePaymentPage(
         number: invoice.number,
         amount: invoice.amount,
         total: invoice.total,
-        depositAmount: invoice.depositAmount || invoice.total * 0.5,
-        remainingBalance,
-        depositPaid: invoice.depositPaid,
-        status: invoice.status,
         currency: invoice.currency,
         items: invoice.items.map((i) => ({
           description: i.description,
@@ -53,11 +55,10 @@ export default async function InvoicePaymentPage(
           rate: i.rate,
           amount: i.amount,
         })),
-        terms: invoice.terms,
+        terms: invoice.terms || defaultTerms(paymentTerm(planOf(invoice))),
         notes: invoice.notes,
         tax: invoice.tax,
         paid,
-        awaitingConfirmation: invoice.payments.some((p) => p.status === "PENDING"),
         issuedOn: (invoice.issuedDate || invoice.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
         dueOn: invoice.dueDate ? invoice.dueDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }) : null,
         template: invoice.template || user.invoiceTemplate,
@@ -71,7 +72,7 @@ export default async function InvoicePaymentPage(
       }}
       freelancer={{
         name: user.brandName || user.name || "Freelancer",
-        brandColor: invoice.color || user.brandColor || "#2F5BFF",
+        brandColor: color,
         logoUrl: user.logoUrl,
         bankName: user.bankName,
         bankAccountName: user.bankAccountName,
@@ -81,7 +82,21 @@ export default async function InvoicePaymentPage(
         address: user.address || "",
         company: user.company || "",
       }}
-      invoiceId={id}
+      payments={{
+        invoiceId: id,
+        currency: invoice.currency,
+        color,
+        stages,
+        due,
+        waiting: invoice.payments.some((p) => p.status === "PENDING"),
+        notFound: latest?.status === "REJECTED" ? latest.rejectNote : null,
+        receipts: invoice.payments
+          .filter((p) => p.status === "CONFIRMED" && p.confirmedAt)
+          .sort((a, b) => a.confirmedAt!.getTime() - b.confirmedAt!.getTime())
+          .map((p) => ({ id: p.id, label: p.receiptNumber || p.stageLabel || "Receipt", amount: p.amount, date: longDate(p.confirmedAt!) })),
+        bank: { name: user.bankName, accountName: user.bankAccountName, accountNumber: user.bankAccountNumber },
+        cancelled: invoice.status === "CANCELLED",
+      }}
     />
   )
 }

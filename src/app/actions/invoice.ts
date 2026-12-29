@@ -5,8 +5,10 @@ import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
-import { sendEmail, invoiceEmail, receiptEmail } from "@/lib/email"
+import { sendEmail, invoiceEmail, receiptEmail, getBaseUrl } from "@/lib/email"
 import { confirmedTotal, covers } from "@/lib/payments"
+import { cleanPlan, defaultPlan, schedule } from "@/lib/plan"
+import { receiptPdf } from "@/lib/receipt"
 
 function generateInvoiceNumber() {
   const year = new Date().getFullYear()
@@ -54,6 +56,14 @@ export async function createInvoice(formData: FormData) {
     if (!ownedRequest) throw new Error("Request not found")
   }
 
+  const planInput = formData.get("plan") as string | null
+  let plan = defaultPlan()
+  if (planInput) {
+    const cleaned = cleanPlan(JSON.parse(planInput))
+    if (!cleaned) throw new Error("The payment stages must have names and add up to 100%")
+    plan = cleaned
+  }
+
   const number = generateInvoiceNumber()
 
   const invoice = await prisma.invoice.create({
@@ -69,6 +79,7 @@ export async function createInvoice(formData: FormData) {
       notes: notes || null,
       terms: terms || null,
       status: "SENT",
+      plan,
       items: {
         create: items,
       },
@@ -95,13 +106,14 @@ export async function createInvoice(formData: FormData) {
     const brandColor = user.brandColor || "#2F5BFF"
     const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kredo-gray.vercel.app"
     const paymentLink = `${siteUrl}/${user.slug || "freelancer"}/invoice/${invoice.id}`
-    const depositAmount = invoice.depositAmount || invoice.total * 0.5
+    const first = schedule(invoice, 0).stages[0]
 
     const { subject, html } = invoiceEmail({
       clientName: invoice.client.name,
       invoiceNumber: invoice.number,
       invoiceTotal: formatMoney(invoice.total, invoice.currency),
-      depositAmount: formatMoney(depositAmount, invoice.currency),
+      firstLabel: first.label,
+      firstAmount: formatMoney(first.amount, invoice.currency),
       paymentLink,
       brandColor,
       brandName,
@@ -186,13 +198,14 @@ export async function updateInvoiceStatus(
         const brandColor = user.brandColor || "#2F5BFF"
         const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kredo-gray.vercel.app"
         const paymentLink = `${siteUrl}/${user.slug || "freelancer"}/invoice/${invoice.id}`
-        const depositAmount = invoice.depositAmount || invoice.total * 0.5
+        const first = schedule(invoice, 0).stages[0]
 
         const { subject, html } = invoiceEmail({
           clientName: invoice.client.name,
           invoiceNumber: invoice.number,
           invoiceTotal: formatMoney(invoice.total, invoice.currency),
-          depositAmount: formatMoney(depositAmount, invoice.currency),
+          firstLabel: first.label,
+          firstAmount: formatMoney(first.amount, invoice.currency),
           paymentLink,
           brandColor,
           brandName,
@@ -274,9 +287,11 @@ export async function confirmPayment(paymentId: string) {
   const isFullPayment = covers(paidSoFar, invoice.total)
 
   // Only one request can move a payment out of PENDING.
+  const receiptNumber = `${invoice.number}-R${invoice.payments.filter((p) => p.status === "CONFIRMED").length + 1}`
+  const stageLabel = payment.stageLabel || schedule(invoice, confirmedTotal(invoice.payments)).next?.label || "Payment"
   const claimed = await prisma.payment.updateMany({
     where: { id: paymentId, status: "PENDING" },
-    data: { status: "CONFIRMED", confirmedAt: new Date() },
+    data: { status: "CONFIRMED", confirmedAt: new Date(), receiptNumber, stageLabel },
   })
   if (claimed.count === 0) throw new Error("Payment already confirmed")
 
@@ -301,25 +316,21 @@ export async function confirmPayment(paymentId: string) {
     })
   }
 
-  // Send receipt email to client
+  // Send the receipt, with its PDF, to the client
   if (invoice.client?.email) {
     const brandName = invoice.user.brandName || invoice.user.name || "Freelancer"
-    const brandColor = invoice.user.brandColor || "#2F5BFF"
-    const balanceRemaining = Math.max(invoice.total - paidSoFar, 0)
-
     try {
+      const receipt = await receiptPdf(paymentId)
       const { subject, html } = receiptEmail({
         clientName: invoice.client.name,
-        projectName: req?.projectName || invoice.items[0]?.description || `Invoice ${invoice.number}`,
         invoiceNumber: invoice.number,
+        receiptNumber,
         amountPaid: formatMoney(payment.amount, invoice.currency),
-        paymentType: isFullPayment ? "full" : "deposit",
-        balanceRemaining: isFullPayment ? undefined : formatMoney(balanceRemaining, invoice.currency),
-        brandColor,
+        balance: isFullPayment ? undefined : formatMoney(invoice.total - paidSoFar, invoice.currency),
+        nextLabel: schedule(invoice, paidSoFar).next?.label,
+        receiptLink: `${getBaseUrl()}/api/receipt/${paymentId}`,
+        brandColor: invoice.color || invoice.user.brandColor || "#2F5BFF",
         brandName,
-        confirmationDate: new Date().toLocaleDateString("en-US", {
-          year: "numeric", month: "long", day: "numeric",
-        }),
       })
       await sendEmail({
         to: invoice.client.email,
@@ -327,6 +338,7 @@ export async function confirmPayment(paymentId: string) {
         html,
         fromName: brandName,
         replyTo: invoice.user.email,
+        attachments: receipt ? [{ filename: `Receipt ${receiptNumber}.pdf`, content: Buffer.from(receipt.bytes) }] : undefined,
       })
     } catch (e) {
       console.error("[RECEIPT EMAIL] Failed to send:", e)

@@ -23,11 +23,12 @@ export const isHexColor = (value: unknown): value is string => typeof value === 
 
 export const BRAND_SWATCHES = ["#2F5BFF", "#4B43B0", "#C62F34", "#E4622A", "#0F8A6C", "#7A1F1F", "#B7791F", "#111111"]
 
-export const DEFAULT_TERMS = `1. Payment: 50% deposit is required to begin work. The remaining 50% is due upon delivery.
-2. Timeline: Project delivery timeline begins after deposit confirmation.
+export const defaultTerms = (paymentLine: string) => `1. Payment: ${paymentLine}
+2. Timeline: Project delivery timeline begins after the first payment is confirmed.
 3. Revisions: Up to 3 rounds of revisions are included. Additional revisions will be billed separately.
-4. Cancellation: If cancelled after work has begun, the deposit is non-refundable.
+4. Cancellation: If cancelled after work has begun, payments already made are non-refundable.
 5. Ownership: Full ownership and rights transfer upon final payment.`
+export const DEFAULT_TERMS = defaultTerms("50% deposit is required to begin work. The balance is due on delivery.")
 
 export type InvoiceData = {
   number: string

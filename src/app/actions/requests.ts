@@ -6,6 +6,7 @@ import { formatMoney } from "@/lib/money"
 import { fileType, MAX_FILES, MAX_STORED_BYTES_PER_USER, MAX_TOTAL_BYTES } from "@/lib/files"
 import { confirmedTotal, covers } from "@/lib/payments"
 import { revalidatePath } from "next/cache"
+import { pushToUser } from "@/lib/push"
 import { sendEmail, newRequestEmail, deliveryEmail, finalPaymentReminderEmail, getBaseUrl } from "@/lib/email"
 
 export async function submitProjectRequest(slug: string, formData: FormData) {
@@ -121,6 +122,7 @@ export async function submitProjectRequest(slug: string, formData: FormData) {
   } catch (e) {
     console.error("[REQUEST EMAIL] Failed to send to freelancer:", e)
   }
+  await pushToUser(user.id, { title: "New project request", body: `${clientName}: ${projectName}`, url: `/requests/${request.id}` })
 
   return { success: true }
 }

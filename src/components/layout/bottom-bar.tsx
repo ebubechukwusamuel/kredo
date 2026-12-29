@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
 import * as Dialog from "@radix-ui/react-dialog"
-import { LayoutDashboard, Inbox, Receipt, Plus, Menu, Settings, LogOut, Users, FileText, Clock, X } from "lucide-react"
+import { LayoutDashboard, Inbox, Receipt, Plus, Menu, Settings, LogOut, Users, FileText, Clock, X, Bell } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { navItems, isActivePath } from "./sidebar"
 
@@ -15,10 +15,10 @@ const createItems = [
   { href: "/clients/new", label: "New client", icon: Users },
   { href: "/time", label: "Track time", icon: Clock },
 ]
-const menuItems = [...navItems, { href: "/settings", label: "Settings", icon: Settings }]
+const menuItems = [{ href: "/alerts", label: "Alerts", icon: Bell }, ...navItems, { href: "/settings", label: "Settings", icon: Settings }]
 
 /** Phone navigation: separate floating buttons, with sheets that slide up for everything else. */
-export function BottomBar({ pendingRequests }: { pendingRequests: number }) {
+export function BottomBar({ pendingRequests, pendingPayments }: { pendingRequests: number; pendingPayments: number }) {
   const pathname = usePathname()
   const [sheet, setSheet] = useState<null | "create" | "menu">(null)
 
@@ -38,7 +38,7 @@ export function BottomBar({ pendingRequests }: { pendingRequests: number }) {
         <button type="button" aria-label="Create new" onClick={() => setSheet("create")} className="dock-button !bg-[#2F5BFF] !text-white">
           <Plus className="h-6 w-6" />
         </button>
-        {link("/invoices", "Invoices", Receipt)}
+        {link("/invoices", "Invoices", Receipt, pendingPayments > 0)}
         <button type="button" aria-label="More pages" onClick={() => setSheet("menu")} className="dock-button">
           <Menu className="h-[22px] w-[22px]" />
         </button>

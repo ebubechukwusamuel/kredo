@@ -6,11 +6,13 @@ import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
 import { Button } from "@/components/ui/button"
 import { InvoiceActions } from "@/components/forms/invoice-actions"
-import { ConfirmPaymentButton } from "@/components/forms/confirm-payment-button"
 import { ArrowLeft, Calendar, DollarSign, Receipt } from "lucide-react"
 import QRCode from "qrcode"
 import { DesignPicker } from "@/components/invoice/design-picker"
-import { DEFAULT_TERMS } from "@/lib/invoice-templates"
+import { defaultTerms } from "@/lib/invoice-templates"
+import { paymentTerm, planOf, schedule } from "@/lib/plan"
+import { PlanPanel } from "@/components/invoice/plan-editor"
+import { PaymentList } from "@/components/forms/payment-list"
 import { confirmedTotal } from "@/lib/payments"
 
 const longDate = (d: Date) => d.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
@@ -66,12 +68,13 @@ export default async function InvoiceDetailPage(
     include: {
       client: { select: { id: true, name: true, email: true, company: true, phone: true, address: true } },
       items: true,
-      payments: true,
+      payments: { orderBy: { createdAt: "asc" }, include: { proof: { select: { name: true } } } },
     },
   })
 
   if (!invoice) notFound()
 
+  const locked = invoice.status === "PAID" || invoice.status === "CANCELLED" || invoice.payments.some((p) => p.status !== "REJECTED")
   const brandName = user?.brandName || user?.name || "Freelancer"
   const brandColor = user?.brandColor || "#2F5BFF"
 
@@ -220,51 +223,40 @@ export default async function InvoiceDetailPage(
       </div>
 
       {invoice.payments.length > 0 && (
-        <div className="list-shell">
-          <div className="border-b border-white/[0.06] bg-white/[0.03] px-4 py-3">
-            <p className="text-xs font-bold text-white/42 uppercase tracking-wider">
-              Payments
-            </p>
-          </div>
-          <div className="divide-y divide-white/[0.06]">
-            {invoice.payments.map((payment) => (
-              <div
-                key={payment.id}
-                className="flex items-center justify-between px-4 py-3"
-              >
-                <div className="flex items-center gap-3">
-                  <div>
-                    <p className="text-sm">
-                      {payment.date.toLocaleDateString()}
-                    </p>
-                    {payment.reference && (
-                      <p className="text-xs text-white/42">
-                        Ref: {payment.reference}
-                      </p>
-                    )}
-                  </div>
-                  <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
-                    payment.status === "CONFIRMED"
-                      ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                      : "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
-                  }`}>
-                    {payment.status === "CONFIRMED" ? "Confirmed" : "Pending"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <p className={`text-sm font-medium ${
-                    payment.status === "CONFIRMED" ? "text-green-600" : "text-amber-600"
-                  }`}>
-                    +{formatMoney(payment.amount, invoice.currency)}
-                  </p>
-                  {payment.status === "PENDING" && (
-                    <ConfirmPaymentButton paymentId={payment.id} />
-                  )}
-                </div>
-              </div>
+        <PaymentList
+          currency={invoice.currency}
+          payments={invoice.payments.map((p) => ({
+            id: p.id,
+            amount: p.amount,
+            status: p.status,
+            label: p.stageLabel || (p.method === "manual" ? "Marked as paid" : "Payment"),
+            date: longDate(p.confirmedAt || p.rejectedAt || p.date),
+            note: p.rejectNote,
+            proof: !!p.proof,
+          }))}
+        />
+      )}
+
+      {!locked && (
+        <section className="app-panel rounded-2xl p-4 sm:p-5">
+          <h2 className="font-heading text-base font-bold text-white">How the client pays</h2>
+          <p className="mb-3 text-xs text-white/45">You can change this until a payment is reported.</p>
+          <PlanPanel invoiceId={invoice.id} initial={planOf(invoice)} total={invoice.total} currency={invoice.currency} />
+        </section>
+      )}
+
+      {locked && invoice.status !== "CANCELLED" && (
+        <section className="app-panel rounded-2xl p-4 sm:p-5">
+          <h2 className="mb-3 font-heading text-base font-bold text-white">Payment stages</h2>
+          <ul className="space-y-2">
+            {schedule(invoice, confirmedTotal(invoice.payments)).stages.map((s, i) => (
+              <li key={i} className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] px-3 py-2.5 text-sm">
+                <span className="font-semibold text-white">{s.label}<span className={`ml-2 text-xs ${s.paid ? "text-emerald-300" : "text-white/45"}`}>{s.paid ? "Paid" : "Not paid"}</span></span>
+                <span className="font-bold text-white">{formatMoney(s.amount, invoice.currency)}</span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ul>
+        </section>
       )}
 
       {invoice.notes && (
@@ -301,7 +293,7 @@ export default async function InvoiceDetailPage(
             total: invoice.total,
             paid: confirmedTotal(invoice.payments),
             notes: invoice.notes,
-            terms: invoice.terms || DEFAULT_TERMS,
+            terms: invoice.terms || defaultTerms(paymentTerm(planOf(invoice))),
             from: { name: brandName, logoUrl: user?.logoUrl ?? null, company: user?.company ?? "", email: user?.email ?? "", phone: user?.phone ?? "", address: user?.address ?? "" },
             to: { name: invoice.client.name, company: invoice.client.company ?? "", email: invoice.client.email ?? "", phone: invoice.client.phone ?? "", address: invoice.client.address ?? "" },
             bank: { name: user?.bankName ?? null, accountName: user?.bankAccountName ?? null, accountNumber: user?.bankAccountNumber ?? null },

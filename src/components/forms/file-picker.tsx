@@ -5,7 +5,7 @@ import { Paperclip, X } from "lucide-react"
 import { FILE_ACCEPT, fileType, formatSize, MAX_FILES, MAX_TOTAL_BYTES } from "@/lib/files"
 
 // Phone photos are often several MB each, so shrink them before sending
-async function shrink(file: File) {
+export async function shrink(file: File) {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 600 * 1024) return file
   try {
     const image = await createImageBitmap(file)

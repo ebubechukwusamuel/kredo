@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { createInvoice } from "@/app/actions/invoice"
 import { Plus, Trash2 } from "lucide-react"
+import { PlanEditor } from "@/components/invoice/plan-editor"
+import { defaultPlan } from "@/lib/plan"
 
 interface LineItem {
   id: string
@@ -37,6 +39,7 @@ export function InvoiceForm({
 
   const [currency, setCurrency] = useState(defaultCurrency)
   const [taxRate, setTaxRate] = useState("0")
+  const [plan, setPlan] = useState(defaultPlan())
 
   function addItem() {
     setItems((prev) => [
@@ -252,6 +255,12 @@ export function InvoiceForm({
       </div>
 
       <div className="space-y-2">
+        <p className="text-sm font-medium">How the client pays</p>
+        <input type="hidden" name="plan" value={JSON.stringify(plan)} />
+        <PlanEditor initial={plan} total={total} currency={currency} onChange={setPlan} />
+      </div>
+
+      <div className="space-y-2">
         <label htmlFor="terms" className="text-sm font-medium">
           Terms & Conditions
         </label>
@@ -260,7 +269,7 @@ export function InvoiceForm({
           name="terms"
           rows={2}
           className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-          placeholder="Payment due within 30 days"
+          placeholder="Leave empty to use the standard terms for these stages"
         />
       </div>
 

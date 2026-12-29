@@ -10,6 +10,7 @@ interface EmailOptions {
   html: string
   fromName?: string
   replyTo?: string
+  attachments?: { filename: string; content: Buffer }[]
 }
 
 function createSmtpTransport() {
@@ -29,14 +30,14 @@ function getFromAddress(senderName?: string) {
   return senderName ? `${senderName} <${fallbackEmail}>` : (process.env.EMAIL_FROM || `Kredo <${fallbackEmail}>`)
 }
 
-export async function sendEmail({ to, subject, html, fromName, replyTo }: EmailOptions) {
+export async function sendEmail({ to, subject, html, fromName, replyTo, attachments }: EmailOptions) {
   const transport = createSmtpTransport()
 
   if (transport) {
     try {
       const fromAddress = process.env.SMTP_USER || "noreply@kredo.app"
       const from = fromName ? `"${fromName}" <${fromAddress}>` : `"Kredo" <${fromAddress}>`
-      await transport.sendMail({ from, to, subject, html, replyTo })
+      await transport.sendMail({ from, to, subject, html, replyTo, attachments })
       console.log(`[EMAIL SMTP] Sent to: ${to} | Subject: ${subject}`)
       return
     } catch (e) {
@@ -56,6 +57,7 @@ export async function sendEmail({ to, subject, html, fromName, replyTo }: EmailO
     subject,
     html,
     ...(replyTo ? { reply_to: replyTo } : {}),
+    ...(attachments ? { attachments } : {}),
   })
 
   if (result.error) {
@@ -88,7 +90,8 @@ export function invoiceEmail({
   clientName,
   invoiceNumber,
   invoiceTotal,
-  depositAmount,
+  firstLabel,
+  firstAmount,
   paymentLink,
   brandColor,
   brandName,
@@ -96,7 +99,8 @@ export function invoiceEmail({
   clientName: string
   invoiceNumber: string
   invoiceTotal: string
-  depositAmount: string
+  firstLabel: string
+  firstAmount: string
   paymentLink: string
   brandColor: string
   brandName: string
@@ -113,9 +117,9 @@ export function invoiceEmail({
               <h1>Invoice from ${esc(brandName ?? "")}</h1>
               <p>Hi ${esc(clientName ?? "")},</p>
               <p>You've received an invoice for <strong>${esc(invoiceTotal ?? "")}</strong>.</p>
-              <p>A <strong>50% deposit of ${esc(depositAmount ?? "")}</strong> is required to get started.</p>
+              <p>The first payment is <strong>${esc(firstLabel)}: ${esc(firstAmount)}</strong>. After paying, open the invoice and send your proof of payment.</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${esc(paymentLink ?? "")}" class="btn">View Invoice & Pay Deposit</a>
+                <a href="${esc(paymentLink ?? "")}" class="btn">View invoice and pay</a>
               </div>
               <p style="font-size:12px;color:#8a8278">
                 Invoice #${esc(invoiceNumber ?? "")} &middot; Total: ${esc(invoiceTotal ?? "")}
@@ -279,23 +283,15 @@ export function newRequestEmail({
   }
 }
 
-export function paymentPendingNotificationEmail({
-  clientName,
-  projectName,
-  depositAmount,
-  invoiceNumber,
-  invoiceLink,
-  brandName,
-}: {
+export function paymentPendingNotificationEmail({ clientName, amount, stage, invoiceNumber, invoiceLink }: {
   clientName: string
-  projectName: string
-  depositAmount: string
+  amount: string
+  stage: string
   invoiceNumber: string
   invoiceLink: string
-  brandName: string
 }) {
   return {
-    subject: `💰 ${clientName} claims payment for "${projectName}"`,
+    subject: `${clientName} says they paid ${amount} (${invoiceNumber})`,
     html: `
       <html>
         <head>${brandStyles("#2F5BFF")}</head>
@@ -303,14 +299,12 @@ export function paymentPendingNotificationEmail({
           <div class="wrapper">
             <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
-              <h1>Payment claimed by client</h1>
-              <p>Hi ${esc(brandName ?? "")},</p>
-              <p><strong>${esc(clientName ?? "")}</strong> has indicated they've made a deposit of <strong>${esc(depositAmount ?? "")}</strong> for <strong>${esc(projectName ?? "")}</strong> (Invoice #${esc(invoiceNumber ?? "")}).</p>
-              <p>Please check your bank account to verify the deposit, then confirm the payment.</p>
+              <h1>A payment to check</h1>
+              <p><strong>${esc(clientName)}</strong> says they paid <strong>${esc(amount)}</strong> (${esc(stage)}) on invoice ${esc(invoiceNumber)} and attached proof.</p>
+              <p>Check your bank, then confirm it or mark it as not found. A screenshot alone is not proof the money arrived.</p>
               <div style="text-align:center;margin:32px 0">
-                <a href="${esc(invoiceLink ?? "")}" class="btn" style="background:#2F5BFF">View Invoice & Confirm</a>
+                <a href="${esc(invoiceLink)}" class="btn">Check this payment</a>
               </div>
-              <p style="font-size:12px;color:#8a8278">The payment will only be marked as received after you confirm it.</p>
             </div>
             <div class="footer">Powered by Kredo</div>
           </div>
@@ -320,32 +314,19 @@ export function paymentPendingNotificationEmail({
   }
 }
 
-export function receiptEmail({
-  clientName,
-  projectName,
-  invoiceNumber,
-  amountPaid,
-  paymentType,
-  balanceRemaining,
-  brandColor,
-  brandName,
-  confirmationDate,
-}: {
+/** A short note to a client: payment not found, or a reminder. */
+export function clientNoticeEmail({ subject, heading, clientName, lines, button, link, brandColor, brandName }: {
+  subject: string
+  heading: string
   clientName: string
-  projectName: string
-  invoiceNumber: string
-  amountPaid: string
-  paymentType: "deposit" | "full"
-  balanceRemaining?: string
+  lines: string[]
+  button: string
+  link: string
   brandColor: string
   brandName: string
-  confirmationDate: string
 }) {
-  const isFull = paymentType === "full"
   return {
-    subject: isFull
-      ? `Receipt: Full payment received for ${projectName}`
-      : `Receipt: Deposit received for ${projectName}`,
+    subject,
     html: `
       <html>
         <head>${brandStyles(brandColor)}</head>
@@ -353,42 +334,45 @@ export function receiptEmail({
           <div class="wrapper">
             <div style="margin:0 0 16px"><img src="${BASE_URL}/kredo-email.png" width="112" height="30" alt="Kredo" style="display:block;border:0" /></div>
             <div class="card">
-              <div style="text-align:center;margin-bottom:24px">
-                <h1 style="font-size:20px;margin:0 0 4px;color:#1a1a1a">Payment Receipt</h1>
-                <p style="font-size:13px;color:#8a8278;margin:0">Invoice #${esc(invoiceNumber)}</p>
+              <h1>${esc(heading)}</h1>
+              <p>Hi ${esc(clientName)},</p>
+              ${lines.map((l) => `<p style="white-space:pre-wrap">${esc(l)}</p>`).join("")}
+              <div style="text-align:center;margin:32px 0">
+                <a href="${esc(link)}" class="btn">${esc(button)}</a>
               </div>
-
-              <div style="background:#f8f6f3;border-radius:8px;padding:20px;margin-bottom:20px">
-                <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
-                  <tr><td style="padding:0 0 8px;font-size:13px;color:#666">Project</td><td style="padding:0 0 8px;text-align:right;font-size:13px;font-weight:600;color:#1a1a1a">${esc(projectName)}</td></tr>
-                  <tr><td style="padding:0 0 8px;font-size:13px;color:#666">Client</td><td style="padding:0 0 8px;text-align:right;font-size:13px;font-weight:600;color:#1a1a1a">${esc(clientName)}</td></tr>
-                  <tr><td style="padding:0 0 8px;font-size:13px;color:#666">Date confirmed</td><td style="padding:0 0 8px;text-align:right;font-size:13px;font-weight:600;color:#1a1a1a">${esc(confirmationDate)}</td></tr>
-                  <tr><td style="padding:12px 0 0;border-top:1px solid #e8e4df;font-size:13px;color:#666">Amount received</td><td style="padding:12px 0 0;border-top:1px solid #e8e4df;text-align:right;font-size:18px;font-weight:700;color:${brandColor}">${esc(amountPaid)}</td></tr>
-                </table>
-              </div>
-
-              <div style="background:${isFull ? brandColor + "10" : "#fff8e5"};border-radius:8px;padding:16px;margin-bottom:20px;border-left:3px solid ${isFull ? brandColor : "#f0ad4e"}">
-                  <div>
-                    <p style="font-size:13px;font-weight:600;color:#1a1a1a;margin:0 0 2px">
-                      ${isFull ? "Full payment received" : "Deposit received"}
-                    </p>
-                    <p style="font-size:12px;color:#666;margin:0">
-                      ${isFull
-                        ? "Thank you! The invoice has been fully settled. No balance remaining."
-                        : `A deposit of ${esc(amountPaid ?? "")} has been received. The remaining balance of ${esc(balanceRemaining ?? "")} is due upon delivery.`
-                      }
-                    </p>
-                  </div>
-              </div>
-
-              <p style="font-size:12px;color:#8a8278;text-align:center;margin:0">Thank you for your business!</p>
             </div>
-            <div class="footer">Powered by Kredo &middot; ${esc(brandName ?? "")}</div>
+            <div class="footer">Powered by Kredo &middot; ${esc(brandName)}</div>
           </div>
         </body>
       </html>
     `,
   }
+}
+
+export function receiptEmail({ clientName, invoiceNumber, receiptNumber, amountPaid, balance, nextLabel, receiptLink, brandColor, brandName }: {
+  clientName: string
+  invoiceNumber: string
+  receiptNumber: string
+  amountPaid: string
+  balance?: string
+  nextLabel?: string
+  receiptLink: string
+  brandColor: string
+  brandName: string
+}) {
+  return clientNoticeEmail({
+    subject: `Receipt ${receiptNumber}: ${amountPaid} received by ${brandName}`,
+    heading: balance ? "Payment received" : "Paid in full",
+    clientName,
+    lines: [
+      `${brandName} has confirmed your payment of ${amountPaid} on invoice ${invoiceNumber}. Your receipt is attached.`,
+      balance ? `Balance left: ${balance}${nextLabel ? `. Next payment: ${nextLabel}` : ""}.` : "Nothing is left to pay. Thank you!",
+    ],
+    button: "Download receipt",
+    link: receiptLink,
+    brandColor,
+    brandName,
+  })
 }
 
 export function getBaseUrl() {

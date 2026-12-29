@@ -8,6 +8,7 @@ import { DesignPicker } from "@/components/invoice/design-picker"
 import { SAMPLE_INVOICE } from "@/lib/invoice-templates"
 import { PasswordForm } from "@/components/forms/password-form"
 import { Settings, User, Palette, Lock } from "lucide-react"
+import { AlertSettings } from "@/components/forms/alert-settings"
 
 export default async function SettingsPage() {
   const session = await auth()
@@ -90,6 +91,16 @@ export default async function SettingsPage() {
               from: { name: user.brandName || user.name || "Your Business", logoUrl: user.logoUrl, company: user.company ?? "", email: user.email, phone: user.phone ?? "", address: user.address ?? "" },
             }}
           />
+        </div>
+      </section>
+
+      <section className="app-panel overflow-hidden rounded-2xl">
+        <div className="border-b border-white/[0.06] px-6 py-4">
+          <h2 className="font-heading text-sm font-semibold text-white">Alerts and reminders</h2>
+          <p className="text-xs text-white/40">What you hear about, and what clients are reminded of</p>
+        </div>
+        <div className="p-6">
+          <AlertSettings remindersOn={user.remindersOn} />
         </div>
       </section>
 

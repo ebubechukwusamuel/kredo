@@ -2,98 +2,82 @@ import { NextResponse } from "next/server"
 import { prisma } from "@/lib/db"
 import { formatMoney } from "@/lib/money"
 import { confirmedTotal } from "@/lib/payments"
+import { schedule } from "@/lib/plan"
+import { pushToUser } from "@/lib/push"
 import { sendEmail, paymentPendingNotificationEmail, getBaseUrl } from "@/lib/email"
 
-export async function POST(
-  _req: Request,
-  props: { params: Promise<{ id: string }> },
-) {
+const MAX_PROOF_BYTES = 4 * 1024 * 1024
+const MAX_REPORTS = 20
+
+// Judge the file by what is inside it, not by its name
+function proofType(bytes: Uint8Array) {
+  const head = Buffer.from(bytes.slice(0, 12))
+  if (head.subarray(0, 4).toString() === "%PDF") return "application/pdf"
+  if (head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff) return "image/jpeg"
+  if (head.subarray(1, 4).toString() === "PNG") return "image/png"
+  if (head.subarray(0, 4).toString() === "RIFF" && head.subarray(8, 12).toString() === "WEBP") return "image/webp"
+  return null
+}
+
+const fail = (error: string, status: number) => NextResponse.json({ error }, { status })
+
+export async function POST(req: Request, props: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await props.params
     const invoice = await prisma.invoice.findUnique({
       where: { id },
-      include: {
-        user: true,
-        client: { select: { name: true, email: true } },
-        payments: true,
-      },
+      include: { user: true, client: { select: { name: true } }, payments: true },
     })
-    if (!invoice) {
-      return NextResponse.json({ error: "Invoice not found" }, { status: 404 })
-    }
+    if (!invoice) return fail("Invoice not found", 404)
+    if (invoice.status === "PAID" || invoice.status === "CANCELLED") return fail("This invoice is closed", 409)
+    // One open report at a time, so repeat taps cannot flood the freelancer
+    if (invoice.payments.some((p) => p.status === "PENDING")) return fail("Your last payment is still being checked.", 409)
+    if (invoice.payments.length >= MAX_REPORTS) return fail("Please contact the sender of this invoice directly.", 429)
 
-    if (invoice.status === "PAID" || invoice.status === "CANCELLED") {
-      return NextResponse.json({ error: "This invoice is closed" }, { status: 409 })
-    }
-    // One open claim at a time, so repeat clicks cannot flood the freelancer.
-    if (invoice.payments.some((p) => p.status === "PENDING")) {
-      return NextResponse.json({ success: true, message: "Already waiting for confirmation." })
-    }
+    const file = (await req.formData().catch(() => null))?.get("proof")
+    if (!file || typeof file === "string" || !file.size) return fail("Please add a screenshot or PDF of your payment.", 400)
+    if (file.size > MAX_PROOF_BYTES) return fail("That file is too big. The limit is 4 MB.", 400)
+    const data = new Uint8Array(await file.arrayBuffer())
+    const type = proofType(data)
+    if (!type) return fail("Please send a photo, screenshot or PDF.", 400)
 
-    const paid = confirmedTotal(invoice.payments)
-    const type: "deposit" | "final" = paid > 0 ? "final" : "deposit"
-    const amount = type === "final"
-      ? invoice.total - paid
-      : invoice.depositAmount || invoice.total * 0.5
-    if (amount <= 0.01) {
-      return NextResponse.json({ error: "Nothing left to pay" }, { status: 409 })
-    }
-
-    const notes = type === "final"
-      ? "Final payment — pending verification"
-      : "Client deposit — pending verification"
+    const { next, due } = schedule(invoice, confirmedTotal(invoice.payments))
+    if (!next || due <= 0.01) return fail("Nothing left to pay", 409)
 
     await prisma.payment.create({
       data: {
         invoiceId: id,
-        amount,
+        amount: due,
         method: "bank_transfer",
-        notes,
+        stageLabel: next.label,
         status: "PENDING",
+        proof: { create: { name: file.name.slice(-150) || "proof", type, data } },
       },
     })
 
-    const reqLookup = await prisma.projectRequest.findFirst({
-      where: { invoiceId: id },
-    })
-
-    const brandName = invoice.user.brandName || invoice.user.name || "Freelancer"
-    const clientName = invoice.client?.name || reqLookup?.clientName || "A client"
-    const projectName = reqLookup?.projectName || (invoice.client?.name ? `Invoice #${invoice.number}` : "a project")
-
+    const clientName = invoice.client?.name || "A client"
+    const amount = formatMoney(due, invoice.currency)
     try {
-      const paymentLabel = type === "final" ? "final payment" : "deposit"
       const { subject, html } = paymentPendingNotificationEmail({
         clientName,
-        projectName,
-        depositAmount: formatMoney(amount, invoice.currency),
+        amount,
+        stage: next.label,
         invoiceNumber: invoice.number,
         invoiceLink: `${getBaseUrl()}/invoices/${id}`,
-        brandName,
       })
-      await sendEmail({
-        to: invoice.user.email,
-        subject: subject.replace("claims payment", `claims ${paymentLabel}`),
-        html,
-        fromName: brandName,
-        replyTo: invoice.user.email,
-      })
-      console.log(`[PENDING ${type.toUpperCase()}] Notification sent to ${invoice.user.email}`)
+      await sendEmail({ to: invoice.user.email, subject, html, fromName: "Kredo" })
     } catch (e) {
-      console.error(`[PENDING ${type.toUpperCase()} EMAIL] Failed:`, e)
+      console.error("[PAYMENT REPORT EMAIL] Failed:", e)
     }
-
-    return NextResponse.json({
-      success: true,
-      message: type === "final"
-        ? "Final payment notification sent to freelancer for verification."
-        : "Payment notification sent to freelancer for verification.",
+    await pushToUser(invoice.userId, {
+      title: "A payment to check",
+      body: `${clientName} says they paid ${amount} on ${invoice.number}.`,
+      url: `/invoices/${id}`,
     })
+
+    return NextResponse.json({ success: true })
   } catch (e) {
-    console.error("[CONFIRM DEPOSIT ERROR]", e)
-    return NextResponse.json(
-      { error: "Something went wrong" },
-      { status: 500 },
-    )
+    console.error("[PAYMENT REPORT ERROR]", e)
+    return fail("Something went wrong", 500)
   }
 }

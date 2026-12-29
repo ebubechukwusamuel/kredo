@@ -1,21 +1,18 @@
 "use client"
 
 import { formatMoney } from "@/lib/money"
-import { useState, useRef } from "react"
-import { Clock, Copy, Printer } from "lucide-react"
+import { useRef } from "react"
+import { Printer } from "lucide-react"
 import { KredoMark, KredoWordmark } from "@/components/kredo-logo"
+import { PaymentPanel, type ClientPayments } from "@/components/forms/payment-panel"
 import { InvoiceDocument } from "@/components/invoice/invoice-document"
-import { DEFAULT_TERMS, type InvoiceData } from "@/lib/invoice-templates"
+import type { InvoiceData } from "@/lib/invoice-templates"
 
 interface ClientPaymentPageProps {
   invoice: {
     number: string
     amount: number
     total: number
-    depositAmount: number
-    remainingBalance: number
-    depositPaid: boolean
-    status: string
     currency: string
     items: Array<{
       description: string
@@ -27,7 +24,6 @@ interface ClientPaymentPageProps {
     notes: string | null
     tax: number
     paid: number
-    awaitingConfirmation: boolean
     issuedOn: string
     dueOn: string | null
     template: string
@@ -51,7 +47,7 @@ interface ClientPaymentPageProps {
     address: string
     company: string
   }
-  invoiceId: string
+  payments: ClientPayments
 }
 
 const formatCurrency = formatMoney
@@ -60,10 +56,8 @@ export function ClientPaymentPage({
   invoice,
   freelancer,
   client,
-  invoiceId,
+  payments,
 }: ClientPaymentPageProps) {
-  const [confirmed, setConfirmed] = useState<false | "deposit" | "final">(false)
-  const [copied, setCopied] = useState(false)
   const printRef = useRef<HTMLDivElement>(null)
   const color = freelancer.brandColor
 
@@ -78,66 +72,14 @@ export function ClientPaymentPage({
     total: invoice.total,
     paid: invoice.paid,
     notes: invoice.notes,
-    terms: invoice.terms || DEFAULT_TERMS,
+    terms: invoice.terms,
     from: { name: freelancer.name, logoUrl: freelancer.logoUrl, company: freelancer.company, email: freelancer.email, phone: freelancer.phone, address: freelancer.address },
     to: client,
     bank: { name: freelancer.bankName, accountName: freelancer.bankAccountName, accountNumber: freelancer.bankAccountNumber },
   }
 
-  const isFullyPaid = invoice.status === "PAID"
-  const showDeposit = !invoice.depositPaid && !isFullyPaid
-  const showFinal = invoice.depositPaid && !isFullyPaid
-
-  async function handlePayment(type: "deposit" | "final") {
-    const res = await fetch(`/api/invoice/${invoiceId}/confirm-deposit`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type }),
-    })
-    if (res.ok) setConfirmed(type)
-    else if (res.status === 409) window.location.reload()
-    else alert("Something went wrong. Please try again.")
-  }
-
   function handlePrint() {
     window.print()
-  }
-
-  function handleCopyAccount() {
-    const text = [
-      freelancer.bankName && `Bank: ${freelancer.bankName}`,
-      freelancer.bankAccountName && `Account Name: ${freelancer.bankAccountName}`,
-      freelancer.bankAccountNumber && `Account Number: ${freelancer.bankAccountNumber}`,
-    ]
-      .filter(Boolean)
-      .join("\n")
-    navigator.clipboard.writeText(text)
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }
-
-  if (confirmed) {
-    const isFinal = confirmed === "final"
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090B] px-4">
-        <div className="max-w-md text-center">
-          <div
-            className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full"
-            style={{ backgroundColor: color + "20" }}
-          >
-            <Clock className="h-8 w-8" style={{ color }} />
-          </div>
-          <h1 className="font-heading text-2xl font-bold tracking-tight text-white">
-            {isFinal ? "Final payment notification sent" : "Payment notification sent"}
-          </h1>
-          <p className="mt-3 text-white/50">
-            {isFinal
-              ? "We’ve notified the freelancer about your final payment. They’ll verify and confirm it once it reflects in their bank account."
-              : "We’ve notified the freelancer about your deposit. They’ll verify and confirm it once it reflects in their bank account. You’ll receive a receipt email when confirmed."}
-          </p>
-        </div>
-      </div>
-    )
   }
 
   return (
@@ -564,68 +506,7 @@ export function ClientPaymentPage({
             <InvoiceDocument data={data} template={invoice.template} color={color} />
           </div>
 
-          <div className="kp-card" style={{ paddingTop: 24 }}>
-            {!isFullyPaid && (
-              <div className="kp-totals-deposit" style={{ margin: "0 24px 20px", borderTop: 0 }}>
-                <span className="kp-deposit-label" style={{ color: showFinal ? "#22c55e" : "#FAFAFA" }}>{showFinal ? "Deposit paid" : "Deposit (50%)"}</span>
-                <span className="kp-deposit-value" style={{ color: showFinal ? "#22c55e" : "#FAFAFA" }}>{formatCurrency(invoice.depositAmount, invoice.currency)}</span>
-              </div>
-            )}
-            {isFullyPaid ? (
-              <div className="kp-bank-section" style={{ borderStyle: "solid", borderColor: "#22c55e40" }}>
-                <div style={{ textAlign: "center", padding: "8px 0" }}>
-                  <div style={{ display: "flex", justifyContent: "center", marginBottom: 12 }}><KredoMark className="h-14 w-auto" /></div>
-                  <div className="kp-bank-title" style={{ color: "#22c55e", fontSize: 16 }}>Invoice Paid in Full</div>
-                  <div className="kp-bank-sub" style={{ marginBottom: 0 }}>All payments have been received. Thank you!</div>
-                </div>
-              </div>
-            ) : freelancer.bankName && (
-              <div className="kp-bank-section">
-                <div className="kp-bank-title">
-                  {showFinal ? "Pay remaining balance" : "Make your deposit"}
-                </div>
-                <div className="kp-bank-sub">
-                  {showFinal
-                    ? `Transfer the remaining ${formatCurrency(invoice.remainingBalance, invoice.currency)} to the account below`
-                    : "Transfer the deposit amount to the account below"}
-                </div>
-                <div className="kp-bank-grid">
-                  <div className="kp-bank-card">
-                    <div className="kp-bank-card-label">Bank</div>
-                    <div className="kp-bank-card-value">{freelancer.bankName}</div>
-                  </div>
-                  <div className="kp-bank-card">
-                    <div className="kp-bank-card-label">Account Name</div>
-                    <div className="kp-bank-card-value">{freelancer.bankAccountName}</div>
-                  </div>
-                  <div className="kp-bank-card">
-                    <div className="kp-bank-card-label">Account Number</div>
-                    <div className="kp-bank-card-value mono">{freelancer.bankAccountNumber}</div>
-                  </div>
-                </div>
-                {showFinal && (
-                  <div className="kp-totals-deposit" style={{ margin: "16px 0", padding: "12px 16px", background: "rgba(255,255,255,0.03)", borderRadius: 8, border: "1px solid rgba(255,255,255,0.06)" }}>
-                    <span className="kp-deposit-label">Remaining Balance</span>
-                    <span className="kp-deposit-value" style={{ color }}>{formatCurrency(invoice.remainingBalance, invoice.currency)}</span>
-                  </div>
-                )}
-                <div className="print-hide kp-bank-actions">
-                  <button onClick={handleCopyAccount} className="kp-btn-copy">
-                    <Copy style={{ width: "14px", height: "14px" }} />
-                    {copied ? "Copied!" : "Copy details"}
-                  </button>
-                  <button
-                    onClick={() => handlePayment(showFinal ? "final" : "deposit")}
-                    className="kp-btn-pay"
-                    disabled={invoice.awaitingConfirmation}
-                    style={{ backgroundColor: color }}
-                  >
-                    {invoice.awaitingConfirmation ? "Waiting for confirmation" : showFinal ? "I’ve made the final payment" : "I’ve made the deposit"}
-                  </button>
-                </div>
-              </div>
-            )}
-          </div>
+          <PaymentPanel {...payments} />
 
           <div className="kp-footer">
           <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 6 }}>
