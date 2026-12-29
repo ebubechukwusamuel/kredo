@@ -21,6 +21,8 @@ export default async function PublicPage(props: { params: Promise<{ slug: string
     notFound()
   }
 
+  if (user.suspendedAt) notFound()
+
   const brandColor = user.brandColor || "#2F5BFF"
   const name = user.brandName || user.name || "Kredo"
   const work = workType(user.workType)

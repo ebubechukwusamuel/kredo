@@ -8,6 +8,8 @@ import { BottomBar } from "@/components/layout/bottom-bar"
 import { DeadlineToasts } from "@/components/deadline-toasts"
 import { InstallPrompt } from "@/components/install-prompt"
 import { daysLeft, leftLabel } from "@/lib/countdown"
+import { Announcements } from "@/components/announcements"
+import { isAdminEmail } from "@/lib/admin"
 
 export default async function AppLayout({
   children,
@@ -35,6 +37,12 @@ export default async function AppLayout({
     take: 2,
     select: { id: true, name: true, deadline: true },
   })
+  const messages = await prisma.message.findMany({
+    where: { OR: [{ userId: null }, { userId: session.user.id }], reads: { none: { userId: session.user.id } } },
+    orderBy: { createdAt: "desc" },
+    take: 3,
+    select: { id: true, title: true, body: true },
+  })
   const reminders = running.map((p) => {
     const left = daysLeft(p.deadline!)
     return { id: p.id, name: p.name, label: leftLabel(left), urgent: left <= 3 }
@@ -48,10 +56,13 @@ export default async function AppLayout({
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="no-print">
-            <Header alerts={pendingRequests + pendingPayments} />
+            <Header alerts={pendingRequests + pendingPayments} admin={isAdminEmail(session.user.email)} />
           </div>
           <main className="flex-1 overflow-auto">
-            <div className="animate-fade-in px-4 pb-32 pt-4 sm:px-5 md:pb-8 md:pl-2">{children}</div>
+            <div className="animate-fade-in px-4 pb-32 pt-4 sm:px-5 md:pb-8 md:pl-2">
+              <Announcements messages={messages} />
+              {children}
+            </div>
           </main>
         </div>
         <BottomBar pendingRequests={pendingRequests} pendingPayments={pendingPayments} />

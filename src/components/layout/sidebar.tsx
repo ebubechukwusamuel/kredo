@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
-import { LayoutDashboard, Users, FileText, Receipt, Timer, LayoutTemplate, Briefcase, Inbox, Settings, LogOut } from "lucide-react"
+import { LayoutDashboard, Users, FileText, Receipt, Timer, LayoutTemplate, Briefcase, Inbox, Settings, LogOut, MessageSquare } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { KredoMark } from "@/components/kredo-logo"
 
@@ -42,6 +42,7 @@ export function Sidebar() {
         {navItems.map(item)}
       </nav>
       <div className="mt-auto flex w-full flex-col items-stretch gap-1 pt-4">
+        {item({ href: "/feedback", label: "Send feedback", icon: MessageSquare })}
         {item({ href: "/settings", label: "Settings", icon: Settings })}
         <button type="button" onClick={() => signOut({ redirectTo: "/login" })} aria-label="Sign out" title="Sign out" className="rail-item">
           <LogOut className="h-[19px] w-[19px]" />

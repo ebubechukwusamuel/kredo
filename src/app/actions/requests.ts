@@ -11,7 +11,7 @@ import { sendEmail, newRequestEmail, deliveryEmail, finalPaymentReminderEmail, g
 
 export async function submitProjectRequest(slug: string, formData: FormData) {
   const user = await prisma.user.findUnique({ where: { slug } })
-  if (!user) return { success: false, error: "This page is no longer available." }
+  if (!user || user.suspendedAt) return { success: false, error: "This page is no longer available." }
 
   // Hidden field that people never see. Only spam bots fill it in.
   if (formData.get("website")) return { success: true }

@@ -8,6 +8,6 @@ export function toSlug(value: string) {
 
 // Names already used by the app's own pages
 export const RESERVED_SLUGS = new Set([
-  "api", "forgot-password", "reset-password", "offline", "templates", "clients", "dashboard", "expenses", "invoices", "login", "onboarding",
+  "api", "admin", "feedback", "suspended", "forgot-password", "reset-password", "offline", "templates", "clients", "dashboard", "expenses", "invoices", "login", "onboarding",
   "projects", "proposals", "register", "requests", "settings", "time",
 ])

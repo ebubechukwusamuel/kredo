@@ -23,7 +23,7 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new Response("Not allowed", { status: 401 })
 
   const invoices = await prisma.invoice.findMany({
-    where: { status: { in: ["SENT", "VIEWED", "PARTIAL", "OVERDUE"] }, user: { remindersOn: true } },
+    where: { status: { in: ["SENT", "VIEWED", "PARTIAL", "OVERDUE"] }, user: { remindersOn: true, suspendedAt: null } },
     include: { user: true, client: { select: { name: true, email: true } }, payments: true },
   })
 
@@ -69,7 +69,7 @@ export async function GET(req: Request) {
 
   let nudged = 0
   const projects = await prisma.project.findMany({
-    where: { status: "ACTIVE", deadline: { not: null } },
+    where: { status: "ACTIVE", deadline: { not: null }, user: { suspendedAt: null } },
     include: { user: true, client: { select: { name: true } } },
   })
   for (const project of projects) {

@@ -20,7 +20,7 @@ export default async function InvoicePaymentPage(
       client: { select: { name: true, email: true, company: true, phone: true, address: true } },
     },
   })
-  if (!invoice) notFound()
+  if (!invoice || invoice.user.suspendedAt) notFound()
   const user = invoice.user
   const paid = confirmedTotal(invoice.payments)
 

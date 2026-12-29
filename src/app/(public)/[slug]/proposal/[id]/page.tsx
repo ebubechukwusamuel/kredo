@@ -12,7 +12,7 @@ export default async function ClientProposalPage(props: { params: Promise<{ slug
   const { id } = await props.params
   const proposal = await prisma.proposal.findUnique({ where: { id }, include: { user: true, client: true } })
   // A draft is private until it is sent
-  if (!proposal || proposal.status === "DRAFT") notFound()
+  if (!proposal || proposal.status === "DRAFT" || proposal.user.suspendedAt) notFound()
 
   const owner = proposal.user
   const document = (

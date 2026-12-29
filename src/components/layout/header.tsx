@@ -13,7 +13,7 @@ import {
   Users,
   FileText,
   Receipt,
- 
+  ShieldCheck,
 } from "lucide-react"
 import Link from "next/link"
 import { KredoLogo } from "@/components/kredo-logo"
@@ -24,7 +24,7 @@ const quickActions = [
   { href: "/invoices/new", label: "Invoice", icon: Receipt },
 ]
 
-export function Header({ alerts }: { alerts: number }) {
+export function Header({ alerts, admin }: { alerts: number; admin: boolean }) {
   const { data: session } = useSession()
   const initials = (session?.user?.name || session?.user?.email || "U")
     .charAt(0)
@@ -122,6 +122,15 @@ export function Header({ alerts }: { alerts: number }) {
                   <p className="text-xs text-white/40">{session.user.email}</p>
                 </div>
                 <DropdownMenu.Separator className="my-1 border-t border-white/10" />
+
+                {admin && (
+                  <DropdownMenu.Item asChild>
+                    <Link href="/admin" className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-[#FFB800] outline-none hover:bg-white/[0.06]">
+                      <ShieldCheck className="h-4 w-4" />
+                      Admin dashboard
+                    </Link>
+                  </DropdownMenu.Item>
+                )}
 
                 <DropdownMenu.Item asChild>
                   <Link

@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer"
 import { Resend } from "resend"
+import { logError } from "@/lib/log"
 
 const resend = new Resend(process.env.RESEND_API_KEY)
 const BASE_URL = process.env.NEXTAUTH_URL || "https://kredo-gray.vercel.app"
@@ -42,6 +43,7 @@ export async function sendEmail({ to, subject, html, fromName, replyTo, attachme
       return
     } catch (e) {
       console.error("[EMAIL SMTP] Failed, falling back to Resend:", e)
+      await logError(`Email to ${to}`, e)
     }
   }
 
@@ -62,6 +64,7 @@ export async function sendEmail({ to, subject, html, fromName, replyTo, attachme
 
   if (result.error) {
     console.error("[RESEND ERROR]", JSON.stringify(result.error, null, 2))
+    await logError(`Email to ${to}`, result.error)
     return
   }
 

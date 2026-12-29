@@ -28,7 +28,7 @@ export async function POST(req: Request, props: { params: Promise<{ id: string }
       where: { id },
       include: { user: true, client: { select: { name: true } }, payments: true },
     })
-    if (!invoice) return fail("Invoice not found", 404)
+    if (!invoice || invoice.user.suspendedAt) return fail("Invoice not found", 404)
     if (invoice.status === "PAID" || invoice.status === "CANCELLED") return fail("This invoice is closed", 409)
     // One open report at a time, so repeat taps cannot flood the freelancer
     if (invoice.payments.some((p) => p.status === "PENDING")) return fail("Your last payment is still being checked.", 409)

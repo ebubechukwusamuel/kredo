@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation"
 import Link from "next/link"
 import { Search } from "lucide-react"
 import { auth } from "@/lib/auth"
@@ -6,7 +7,8 @@ import { formatMoney } from "@/lib/money"
 
 export default async function SearchPage(props: { searchParams: Promise<{ q?: string }> }) {
   const q = ((await props.searchParams).q ?? "").trim().slice(0, 80)
-  const userId = (await auth())!.user!.id!
+  const userId = (await auth())?.user?.id
+  if (!userId) redirect("/login")
   const has = { contains: q, mode: "insensitive" as const }
 
   const [clients, invoices, proposals, projects] = q

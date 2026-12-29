@@ -4,6 +4,7 @@ import { PrismaAdapter } from "@auth/prisma-adapter"
 import { compare } from "bcryptjs"
 import { prisma } from "./db"
 import { findByEmail } from "./find-user"
+import { logActivity } from "./log"
 
 export const { handlers, signIn, signOut, auth } = NextAuth({
   adapter: PrismaAdapter(prisma),
@@ -21,7 +22,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
         const user = await findByEmail(credentials.email as string)
 
-        if (!user || !user.password) return null
+        if (!user || !user.password || user.suspendedAt) return null
 
         const isValid = await compare(
           credentials.password as string,
@@ -48,9 +49,26 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
     },
     async session({ session, token }) {
       if (session.user && token.id) {
+        // Checked on every request, so suspending or deleting takes effect at once
+        const account = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { suspendedAt: true, lastSeenAt: true },
+        })
+        if (!account || account.suspendedAt) {
+          session.user = undefined as never
+          return session
+        }
         session.user.id = token.id as string
+        if (!account.lastSeenAt || Date.now() - account.lastSeenAt.getTime() > 300_000) {
+          await prisma.user.updateMany({ where: { id: token.id as string }, data: { lastSeenAt: new Date() } })
+        }
       }
       return session
+    },
+  },
+  events: {
+    async signIn({ user }) {
+      if (user.id) await logActivity(user.id, "login", "Signed in")
     },
   },
 })

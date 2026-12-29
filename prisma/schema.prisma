@@ -34,6 +34,11 @@ enum ProjectStatus {
 }
 
 model User {
+  lastSeenAt      DateTime?
+  suspendedAt     DateTime?
+  feedback        Feedback[]
+  messages        Message[]
+  messageReads    MessageRead[]
   resetSentAt DateTime?
   id              String    @id @default(cuid())
   name            String?
@@ -394,4 +399,55 @@ model PushSubscription {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// Filled by database triggers, so nothing is missed
+model Activity {
+  id        String   @id @default(cuid())
+  userId    String?
+  type      String
+  detail    String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model AppError {
+  id        String   @id @default(cuid())
+  kind      String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+model Feedback {
+  id        String    @id @default(cuid())
+  userId    String
+  message   String
+  createdAt DateTime  @default(now())
+  doneAt    DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// From the admin. No userId means it goes to everyone.
+model Message {
+  id        String   @id @default(cuid())
+  userId    String?
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+
+  user  User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reads MessageRead[]
+}
+
+model MessageRead {
+  messageId String
+  userId    String
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, userId])
 }

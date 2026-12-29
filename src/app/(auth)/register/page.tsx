@@ -73,6 +73,7 @@ export default function RegisterPage() {
         />
         <Field id="password" name="password" type="password" label="Password" autoComplete="new-password" />
         <p className="au-hint">At least 8 characters. Tap the eye to check what you typed.</p>
+        <p className="au-hint">Kredo's admin can see your account activity and what you create here, to run and support the service.</p>
         {error && <p role="alert" className="au-error">{error}</p>}
         <button type="submit" disabled={loading} className="au-primary">
           {loading ? "Creating account..." : "Create account"}
