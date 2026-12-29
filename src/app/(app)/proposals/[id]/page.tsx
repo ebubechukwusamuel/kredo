@@ -4,9 +4,9 @@ import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
 import { Button } from "@/components/ui/button"
 import { ProposalActions } from "@/components/forms/proposal-actions"
-import { ArrowLeft, Calendar, DollarSign, FileText } from "lucide-react"
-import { PrintPdfButton } from "@/components/print-pdf-button"
-import { PrintDocument, PrintSection } from "@/components/print-document"
+import { ArrowLeft, Calendar, DollarSign } from "lucide-react"
+import { DesignPicker } from "@/components/invoice/design-picker"
+import { proposalData } from "@/lib/proposal-document"
 import { formatMoney } from "@/lib/money"
 
 const statusLabels: Record<string, string> = {
@@ -41,7 +41,6 @@ export default async function ProposalDetailPage(
 
   if (!proposal) notFound()
   const owner = proposal.user
-  const brandName = owner.brandName || owner.name || "Freelancer"
 
   return (
     <div className="page-shell page-stack max-w-5xl">
@@ -106,48 +105,31 @@ export default async function ProposalDetailPage(
         </div>
       </div>
 
-      {proposal.content && (
-        <div className="detail-card p-0">
-          <div className="flex items-center gap-3 border-b border-white/[0.06] px-6 py-4">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-blue-500/20 bg-blue-500/10">
-              <FileText className="h-4 w-4 text-blue-300" />
-            </div>
-            <h2 className="font-heading text-sm font-semibold text-white">Proposal Content</h2>
-          </div>
-          <div className="p-6">
-            <pre className="whitespace-pre-wrap font-sans text-sm leading-7 text-white/70">
-              {proposal.content}
-            </pre>
-          </div>
-        </div>
-      )}
-
       <div className="flex gap-3 no-print">
         <ProposalActions
           proposalId={proposal.id}
           status={proposal.status}
           clientEmail={proposal.client.email}
         />
-        <PrintPdfButton />
+        {proposal.status !== "DRAFT" && (
+          <Button variant="ghost" asChild>
+            <Link href={`/${owner.slug || "freelancer"}/proposal/${proposal.id}`} target="_blank">Open client view</Link>
+          </Button>
+        )}
       </div>
 
-      <PrintDocument
-        kind="Proposal"
-        reference={proposal.title}
-        date={proposal.createdAt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}
-        color={owner.brandColor || "#2F5BFF"}
-        logoUrl={owner.logoUrl}
-        from={{ name: brandName, lines: [owner.company, owner.email, owner.phone, owner.address] }}
-        to={{ name: proposal.client.name, lines: [proposal.client.company, proposal.client.email, proposal.client.phone] }}
-      >
-        <PrintSection title="Proposal" text={proposal.content} />
-        {proposal.amount ? (
-          <div style={{ marginTop: 26, paddingTop: 10, borderTop: "2px solid #111", display: "flex", justifyContent: "space-between", fontSize: 16, fontWeight: 700 }}>
-            <span>Total investment</span>
-            <span>{formatMoney(proposal.amount, owner.currency)}</span>
-          </div>
-        ) : null}
-      </PrintDocument>
+      <section className="app-panel rounded-2xl p-4 sm:p-6">
+        <div className="no-print mb-4">
+          <h2 className="font-heading text-sm font-semibold text-white">Proposal design</h2>
+          <p className="text-xs text-white/40">This is what your client sees. The design you save here is used for your invoices too.</p>
+        </div>
+        <DesignPicker
+          data={proposalData(proposal, owner, proposal.client)}
+          template={owner.invoiceTemplate}
+          color={owner.brandColor || "#2F5BFF"}
+          proposal={{ title: proposal.title, body: proposal.content }}
+        />
+      </section>
     </div>
   )
 }

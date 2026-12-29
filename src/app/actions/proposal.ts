@@ -52,6 +52,7 @@ export async function updateProposalStatus(
     // Only a first send emails the client; reopening does not.
     if (proposal.status === "DRAFT" && proposal.client.email) {
       const brandName = proposal.user.brandName || proposal.user.name || "Freelancer"
+      const siteUrl = process.env.NEXT_PUBLIC_BASE_URL || "https://kredo-gray.vercel.app"
       const { subject, html } = proposalEmail({
         clientName: proposal.client.name,
         title: proposal.title,
@@ -59,6 +60,7 @@ export async function updateProposalStatus(
         amount: proposal.amount ? formatMoney(proposal.amount, proposal.user.currency) : undefined,
         brandName,
         brandColor: proposal.user.brandColor || "#2F5BFF",
+        link: `${siteUrl}/${proposal.user.slug || "freelancer"}/proposal/${proposal.id}`,
       })
       await sendEmail({ to: proposal.client.email, subject, html, fromName: brandName, replyTo: proposal.user.email })
     }

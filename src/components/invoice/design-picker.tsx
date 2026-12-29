@@ -4,10 +4,10 @@ import { useState, useTransition } from "react"
 import { Check, Printer } from "lucide-react"
 import { saveInvoiceDesign } from "@/app/actions/invoice-design"
 import { BRAND_SWATCHES, INVOICE_TEMPLATES, toTemplate, type InvoiceData } from "@/lib/invoice-templates"
-import { InvoiceDocument } from "./invoice-document"
+import { InvoiceDocument, type ProposalContent } from "./invoice-document"
 
 /** Pick a template and brand colour with a live preview. With an invoiceId the choice can apply to that invoice alone. */
-export function DesignPicker({ data, template, color, qr, invoiceId }: { data: InvoiceData; template: string; color: string; qr?: string; invoiceId?: string }) {
+export function DesignPicker({ data, template, color, qr, invoiceId, proposal }: { data: InvoiceData; template: string; color: string; qr?: string; invoiceId?: string; proposal?: ProposalContent }) {
   const [chosen, setChosen] = useState(toTemplate(template))
   const [hex, setHex] = useState(color)
   const [message, setMessage] = useState("")
@@ -18,7 +18,7 @@ export function DesignPicker({ data, template, color, qr, invoiceId }: { data: I
       setMessage("")
       try {
         await saveInvoiceDesign({ template: chosen, color: hex, scope, invoiceId })
-        setMessage(scope === "default" ? "Saved. New invoices will use this design." : "Saved for this invoice. Your client sees this design.")
+        setMessage(scope === "default" ? "Saved. Your invoices and proposals use this design." : "Saved for this invoice. Your client sees this design.")
       } catch {
         setMessage("That did not save. Please try again.")
       }
@@ -34,7 +34,7 @@ export function DesignPicker({ data, template, color, qr, invoiceId }: { data: I
               <button key={t.id} type="button" aria-pressed={chosen === t.id} onClick={() => { setChosen(t.id); setMessage("") }} className="design-thumb">
                 <span className="design-thumb-page" aria-hidden>
                   <span className="design-thumb-scale">
-                    <InvoiceDocument data={data} template={t.id} color={hex} />
+                    <InvoiceDocument data={data} template={t.id} color={hex} proposal={proposal} />
                   </span>
                   {chosen === t.id && <span className="design-thumb-check"><Check className="h-3.5 w-3.5" /></span>}
                 </span>
@@ -66,7 +66,7 @@ export function DesignPicker({ data, template, color, qr, invoiceId }: { data: I
           <button type="button" disabled={pending} onClick={() => save("default")} className={`h-11 rounded-full px-5 text-sm font-semibold disabled:opacity-60 ${invoiceId ? "bg-white/[0.08] text-white" : "bg-[#2F5BFF] text-white"}`}>
             {invoiceId ? "Make it my default" : "Save as my default"}
           </button>
-          {invoiceId && (
+          {(invoiceId || proposal) && (
             <button type="button" onClick={() => window.print()} className="flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-semibold text-black">
               <Printer className="h-4 w-4" /> Print / PDF
             </button>
@@ -76,12 +76,12 @@ export function DesignPicker({ data, template, color, qr, invoiceId }: { data: I
       </div>
 
       <div className="design-preview no-print">
-        <InvoiceDocument data={data} template={chosen} color={hex} qr={qr} />
+        <InvoiceDocument data={data} template={chosen} color={hex} qr={qr} proposal={proposal} />
       </div>
 
-      {invoiceId && (
+      {(invoiceId || proposal) && (
         <div className="print-only inv-print">
-          <InvoiceDocument data={data} template={chosen} color={hex} qr={qr} />
+          <InvoiceDocument data={data} template={chosen} color={hex} qr={qr} proposal={proposal} />
         </div>
       )}
     </div>

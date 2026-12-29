@@ -379,7 +379,8 @@ export function getBaseUrl() {
   return BASE_URL
 }
 
-export function proposalEmail({ clientName, title, content, amount, brandName, brandColor }: {
+export function proposalEmail({ clientName, title, content, amount, brandName, brandColor, link }: {
+  link: string
   clientName: string
   title: string
   content: string
@@ -401,6 +402,7 @@ export function proposalEmail({ clientName, title, content, amount, brandName, b
               <p><strong>${esc(brandName)}</strong> has sent you a proposal.</p>
               <p style="white-space:pre-wrap">${esc(content)}</p>
               ${amount ? `<p>Amount: <strong>${esc(amount)}</strong></p>` : ""}
+              <p><a href="${esc(link)}" class="btn">View proposal</a></p>
               <p>Reply to this email to accept it or ask questions.</p>
             </div>
             <div class="footer">Powered by Kredo &middot; ${esc(brandName)}</div>

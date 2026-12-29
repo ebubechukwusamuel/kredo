@@ -49,6 +49,13 @@
 .inv-foot strong { font-size: 16px; }
 .inv-foot > span { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 11px; color: var(--soft); }
 
+.inv-body h4 { margin: 0 0 14px; font: inherit; font-size: 19px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.inv-body p { font-size: 13.5px; line-height: 1.75; overflow-wrap: anywhere; }
+.inv.is-proposal .inv-sum { width: fit-content; min-width: 320px; margin-top: 30px; }
+.inv.is-proposal .inv-total { flex-wrap: wrap; align-items: center; column-gap: 28px; }
+.inv.is-proposal .inv-total span { white-space: nowrap; }
+.inv.is-proposal .inv-sum { margin-bottom: 30px; }
+
 /* Classic: a single brand rule under the header */
 .t-classic .inv-head { padding-bottom: 22px; border-bottom: 3px solid var(--c); }
 .t-classic .inv-title { font-size: 24px; }
@@ -209,6 +216,9 @@
   .t-ticket { padding-inline: 24px; background: #fff; }
   .t-frame { border-width: 8px; }
   .t-orbit .inv-foot { margin-right: 0; }
+  .inv.t-orbit .inv-sum .inv-total { font-size: 20px; }
+  .inv.is-proposal .inv-sum { min-width: 0; }
+  .inv.is-proposal .inv-sum .inv-total { font-size: 16px; column-gap: 8px; padding-inline: 10px; }
   /* Name, title and dates stack so a long business name never gets squeezed */
   .t-classic .inv-head, .t-mosaic .inv-head, .t-soft .inv-head, .t-orbit .inv-head, .t-mono .inv-head, .t-midnight .inv-head, .t-ledger .inv-head, .t-wave .inv-head { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "title" "meta"; }
   .t-classic .inv-title, .t-mosaic .inv-title, .t-orbit .inv-title, .t-mono .inv-title, .t-midnight .inv-title, .t-ledger .inv-title, .t-wave .inv-title,
@@ -224,13 +234,15 @@
   .inv-items th:first-child, .inv-items td:first-child { width: 36%; }
   .t-soft .inv-items th:first-child { padding-left: 10px; }
   .t-soft .inv-items th:last-child { padding-right: 10px; }
-  .inv-sum { width: 100%; }
+  .inv-sum, .inv.is-proposal .inv-sum { width: 100%; }
 }
 
 @media print {
   .inv-wrap { max-width: none; width: 794px; }
   .inv { min-height: 1122px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .inv-items tr, .inv-sum, .inv-foot { break-inside: avoid; }
+  /* A long proposal runs over pages: each page keeps the design's padding and side art */
+  .inv.is-proposal { -webkit-box-decoration-break: clone; box-decoration-break: clone; overflow: visible; }
 }
 /* Invoices are designed edge to edge, so their printed page has no margin */
 @page invoice { size: A4; margin: 0; }

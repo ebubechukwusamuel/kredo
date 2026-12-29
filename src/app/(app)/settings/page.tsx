@@ -78,8 +78,8 @@ export default async function SettingsPage() {
       {/* Invoice design Section */}
       <section className="app-panel overflow-hidden rounded-2xl">
         <div className="border-b border-white/[0.06] px-6 py-4">
-          <h2 className="font-heading text-sm font-semibold text-white">Invoice design</h2>
-          <p className="text-xs text-white/40">The template and colour your clients see. You can change them on any invoice too.</p>
+          <h2 className="font-heading text-sm font-semibold text-white">Invoice and proposal design</h2>
+          <p className="text-xs text-white/40">The template and colour your clients see on invoices and proposals.</p>
         </div>
         <div className="p-4 sm:p-6">
           <DesignPicker

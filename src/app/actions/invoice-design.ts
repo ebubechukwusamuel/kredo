@@ -24,4 +24,5 @@ export async function saveInvoiceDesign({ template, color, scope, invoiceId }: {
     revalidatePath(`/invoices/${invoiceId}`)
   }
   revalidatePath("/settings")
+  revalidatePath("/proposals", "layout")
 }
