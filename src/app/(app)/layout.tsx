@@ -1,3 +1,5 @@
+import { NoZoom } from "@/components/no-zoom"
+import { appViewport } from "@/lib/app-viewport"
 import { redirect } from "next/navigation"
 import { auth } from "@/lib/auth"
 import { prisma } from "@/lib/db"
@@ -12,6 +14,8 @@ import { Announcements } from "@/components/announcements"
 import { isAdminEmail } from "@/lib/admin"
 import { shouldAskRating } from "@/lib/rating"
 import { RatingCard } from "@/components/rating-card"
+
+export const viewport = appViewport
 
 export default async function AppLayout({
   children,
@@ -55,6 +59,7 @@ export default async function AppLayout({
 
   return (
     <Providers>
+      <NoZoom />
       <div className="app-shell flex h-dvh overflow-hidden">
         <div className="no-print hidden shrink-0 py-2.5 pl-2.5 md:block sm:py-4 sm:pl-4">
           <Sidebar />

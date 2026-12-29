@@ -1,3 +1,5 @@
+import { NoZoom } from "@/components/no-zoom"
+import { appViewport } from "@/lib/app-viewport"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { requireAdmin } from "@/lib/admin"
@@ -10,11 +12,14 @@ import "./admin.css"
 export const metadata: Metadata = { title: "Kredo admin", robots: { index: false, follow: false } }
 export const dynamic = "force-dynamic"
 
+export const viewport = appViewport
+
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdmin()
   const feedback = await prisma.feedback.count({ where: { doneAt: null } })
   return (
     <div className="ad">
+      <NoZoom />
       <AdminDrawer>
         <div className="ad-brand"><KredoMark className="h-7 w-auto" /> Admin</div>
         <AdminNav feedback={feedback} />
