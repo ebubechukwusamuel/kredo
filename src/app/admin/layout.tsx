@@ -3,6 +3,7 @@ import Link from "next/link"
 import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
 import { KredoMark } from "@/components/kredo-logo"
+import { AdminDrawer } from "@/components/admin/drawer"
 import { AdminNav } from "@/components/admin/nav"
 import "./admin.css"
 
@@ -14,12 +15,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const feedback = await prisma.feedback.count({ where: { doneAt: null } })
   return (
     <div className="ad">
-      <aside className="ad-side">
+      <AdminDrawer>
         <div className="ad-brand"><KredoMark className="h-7 w-auto" /> Admin</div>
         <AdminNav feedback={feedback} />
         <Link href="/dashboard" className="ad-back">Back to my Kredo</Link>
         <p className="ad-me">{admin.email}</p>
-      </aside>
+      </AdminDrawer>
       <main className="ad-main">{children}</main>
     </div>
   )

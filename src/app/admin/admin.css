@@ -63,13 +63,14 @@
 .ad-ok { margin-bottom: 12px; border-radius: 14px; background: rgb(52 211 153 / 15%); padding: 12px 16px; font-size: 14px; color: #6ee7b7; }
 .ad .ad-btn { margin-top: 12px; }
 
+.ad .ad-toggle { display: none; }
+
 @media (max-width: 860px) {
-  .ad { flex-direction: column; }
-  .ad-side { z-index: 20; height: auto; width: 100%; border-right: 0; border-bottom: 1px solid rgb(255 255 255 / 8%); padding: 12px; }
-  .ad-brand { padding-bottom: 10px; }
-  .ad-nav { flex-direction: row; overflow-x: auto; }
-  .ad-nav a { background: #1b1c20; }
-  .ad-back { position: absolute; top: 14px; right: 6px; }
-  .ad-me { display: none; }
+  .ad-main { padding-bottom: 110px; }
+  .ad-side { position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(270px, 80vw); height: auto; overflow-y: auto; border-radius: 0 28px 28px 0; transform: translateX(-105%); visibility: hidden; transition: transform .25s ease, visibility .25s; }
+  .ad-side.open { transform: none; visibility: visible; }
+  .ad-scrim { position: fixed; inset: 0; z-index: 30; background: rgb(0 0 0 / 65%); }
+  .ad .ad-toggle { position: fixed; z-index: 50; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); display: flex; height: 58px; width: 58px; align-items: center; justify-content: center; border-radius: 20px; background: #2f5bff; padding: 0; color: #fff; box-shadow: 0 14px 30px rgb(0 0 0 / 50%); }
 }
-.ad-stat strong span { font-size: inherit; color: inherit; }
+@media (prefers-reduced-motion: reduce) { .ad-side { transition: none; } }
+.ad-stat strong span { font-size: 15px; color: inherit; white-space: nowrap; }
