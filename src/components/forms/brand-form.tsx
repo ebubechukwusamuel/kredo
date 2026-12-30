@@ -53,6 +53,7 @@ export function BrandForm({
         <p className="text-sm text-muted-foreground">
           Share this link with potential clients so they can send you project details.
         </p>
+        <div data-tour="link">
         {user.slug ? (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-background px-4 py-3">
             <a href={`/${user.slug}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 break-all font-mono text-sm underline underline-offset-4">
@@ -75,6 +76,7 @@ export function BrandForm({
             Choose a link name below and save to get your link.
           </div>
         )}
+        </div>
         <div className="space-y-2">
           <label htmlFor="slug" className="text-sm font-medium">
             Custom link name

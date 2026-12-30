@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { useRouter } from "next/navigation"
-import { Sparkles, LayoutDashboard, Inbox, Users, FileText, Receipt, Briefcase, Timer, LayoutTemplate, Settings, Plus, Bell, MessageSquare, Check, type LucideIcon } from "lucide-react"
+import { Sparkles, LayoutDashboard, Inbox, Users, FileText, Receipt, Briefcase, Timer, LayoutTemplate, Settings, Plus, Bell, MessageSquare, Check, Link2 as LinkIcon, type LucideIcon } from "lucide-react"
 import { finishTour } from "@/app/actions/tour"
 
 type Step = { icon: LucideIcon; title: string; text: string; page?: string; target?: string }
@@ -10,7 +10,8 @@ type Step = { icon: LucideIcon; title: string; text: string; page?: string; targ
 const STEPS: Step[] = [
   { icon: Sparkles, title: "Welcome to Kredo", text: "Send proposals and invoices, get paid, and keep track of every job. Here is where everything is. It takes about a minute." },
   { icon: LayoutDashboard, title: "Dashboard", page: "/dashboard", target: "/dashboard", text: "Your work at a glance: money that has come in, money still owed, and due dates." },
-  { icon: Inbox, title: "Requests", page: "/requests", target: "/requests", text: "You have your own project link. Share it, and when a client describes a job there, it lands here." },
+  { icon: Inbox, title: "Requests", page: "/requests", target: "/requests", text: "When a client describes a job on your project link, it lands here. Next, here is where you get that link." },
+  { icon: LinkIcon, title: "Your project link", page: "/settings", target: "link", text: "This is your own link. Tap Copy link, then share it on your WhatsApp status or bio. To change it, edit the name underneath and save." },
   { icon: Users, title: "Clients", page: "/clients", target: "/clients", text: "Save each client once. Their proposals, invoices and projects stay together." },
   { icon: FileText, title: "Proposals", page: "/proposals", target: "/proposals", text: "Write the scope and price, then send it. Your client opens it from the email and can save it as a PDF." },
   { icon: Receipt, title: "Invoices", page: "/invoices", target: "/invoices", text: "Bill in full, as deposit and balance, or in stages. Your client uploads proof of payment. You check your bank, confirm it, and Kredo emails the receipt." },
@@ -34,6 +35,8 @@ const visible = (selector: string) =>
 // Finds the button for a step. On phones, pages that are not on the bottom bar live behind the menu button.
 function find(target: string) {
   const phone = window.innerWidth < 768
+  // Something on the page itself rather than a navigation button
+  if (target === "link") return { el: visible('[data-tour="link"]'), inMenu: false }
   if (!target.startsWith("/")) return { el: visible(`[data-tour="${target}"]`) ?? visible('[data-tour="menu"]'), inMenu: phone && target === "alerts" }
   const el = visible(phone ? `.dock a[href="${target}"]` : `.rail a.rail-item[href="${target}"]`)
   return el ? { el, inMenu: false } : { el: visible('[data-tour="menu"]'), inMenu: true }
@@ -70,23 +73,32 @@ export function Tour({ autoStart, name }: { autoStart: boolean; name: string }) 
 
   useLayoutEffect(() => {
     if (!step) return
+    let scrolled = false
     const measure = () => {
       const found = step.target ? find(step.target) : null
+      if (step.target === "link" && found?.el && !scrolled) {
+        scrolled = true
+        found.el.scrollIntoView({ block: "center" })
+      }
       const r = found?.el?.getBoundingClientRect()
       setInMenu(!!found?.inMenu && !!r)
       setBox(r ? { top: r.top - 4, left: r.left - 4, width: r.width + 8, height: r.height + 8 } : null)
       const h = card.current?.offsetHeight ?? 260
       const vw = window.innerWidth, vh = window.innerHeight
       if (!r) setPlace({ top: Math.max(12, (vh - h) / 2), left: Math.max(12, (vw - 360) / 2) })
+      else if (step.target === "link") setPlace({ top: Math.min(r.bottom + 16, vh - h - 12), left: vw < 768 ? 12 : Math.max(12, Math.min(r.left, vw - 372)) })
       else if (vw < 768) setPlace(r.top < vh / 2 ? { top: r.bottom + 16, left: 12 } : { bottom: vh - r.top + 16, left: 12 })
       else if (r.left < 130) setPlace({ left: r.right + 20, top: Math.min(Math.max(12, r.top - 40), vh - h - 12) })
       else setPlace({ top: r.bottom + 16, left: Math.max(12, Math.min(r.right - 360, vw - 372)) })
     }
     measure()
-    const frame = requestAnimationFrame(measure)
+    // The page for this step may still be loading, so keep looking for a few seconds
+    const timer = setInterval(measure, 150)
+    const stop = setTimeout(() => clearInterval(timer), 4000)
     window.addEventListener("resize", measure)
     return () => {
-      cancelAnimationFrame(frame)
+      clearInterval(timer)
+      clearTimeout(stop)
       window.removeEventListener("resize", measure)
     }
   }, [step])
