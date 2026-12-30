@@ -14,8 +14,10 @@ import {
   FileText,
   Receipt,
   ShieldCheck,
+  Compass,
 } from "lucide-react"
 import Link from "next/link"
+import { startTour } from "@/components/tour"
 import { KredoLogo } from "@/components/kredo-logo"
 
 const quickActions = [
@@ -55,7 +57,7 @@ export function Header({ alerts, admin }: { alerts: number; admin: boolean }) {
           </Link>
 
           <DropdownMenu.Root>
-            <DropdownMenu.Trigger className="hidden h-10 items-center gap-2 rounded-full bg-[#2F5BFF] px-4 text-sm font-semibold text-white outline-none transition-all hover:bg-[#4F7BFF] md:flex">
+            <DropdownMenu.Trigger data-tour="new" className="hidden h-10 items-center gap-2 rounded-full bg-[#2F5BFF] px-4 text-sm font-semibold text-white outline-none transition-all hover:bg-[#4F7BFF] md:flex">
               <Plus className="h-4 w-4" />
               New
               <ChevronDown className="h-3.5 w-3.5 text-white/70" />
@@ -87,6 +89,7 @@ export function Header({ alerts, admin }: { alerts: number; admin: boolean }) {
 
           <Link
             href="/alerts"
+            data-tour="alerts"
             aria-label={alerts ? `${alerts} alerts` : "Alerts"}
             className="relative hidden h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] text-white/70 hover:text-white sm:flex"
           >
@@ -140,6 +143,11 @@ export function Header({ alerts, admin }: { alerts: number; admin: boolean }) {
                     <Settings className="h-4 w-4" />
                     Settings
                   </Link>
+                </DropdownMenu.Item>
+
+                <DropdownMenu.Item onSelect={startTour} className="flex cursor-pointer items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-semibold text-white/70 outline-none hover:bg-white/[0.06] hover:text-white">
+                  <Compass className="h-4 w-4" />
+                  Take the tour
                 </DropdownMenu.Item>
 
                 <DropdownMenu.Separator className="my-1 border-t border-white/10" />

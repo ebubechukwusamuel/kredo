@@ -5,8 +5,9 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
 import * as Dialog from "@radix-ui/react-dialog"
-import { LayoutDashboard, Inbox, Receipt, Plus, Menu, Settings, LogOut, Users, FileText, X, Bell, MessageSquare } from "lucide-react"
+import { LayoutDashboard, Inbox, Receipt, Plus, Menu, Settings, LogOut, Users, FileText, X, Bell, MessageSquare, Compass } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { startTour } from "@/components/tour"
 import { navItems, isActivePath } from "./sidebar"
 
 const createItems = [
@@ -34,11 +35,11 @@ export function BottomBar({ pendingRequests, pendingPayments }: { pendingRequest
       <nav aria-label="Main" className="dock no-print">
         {link("/dashboard", "Dashboard", LayoutDashboard)}
         {link("/requests", "Requests", Inbox, pendingRequests > 0)}
-        <button type="button" aria-label="Create new" onClick={() => setSheet("create")} className="dock-button !bg-[#2F5BFF] !text-white">
+        <button type="button" aria-label="Create new" data-tour="new" onClick={() => setSheet("create")} className="dock-button !bg-[#2F5BFF] !text-white">
           <Plus className="h-6 w-6" />
         </button>
         {link("/invoices", "Invoices", Receipt, pendingPayments > 0)}
-        <button type="button" aria-label="More pages" onClick={() => setSheet("menu")} className="dock-button">
+        <button type="button" aria-label="More pages" data-tour="menu" onClick={() => setSheet("menu")} className="dock-button">
           <Menu className="h-[22px] w-[22px]" />
         </button>
       </nav>
@@ -62,6 +63,11 @@ export function BottomBar({ pendingRequests, pendingPayments }: { pendingRequest
                 </Link>
               ))}
             </div>
+            {sheet === "menu" && (
+              <button type="button" onClick={() => { setSheet(null); startTour() }} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white/[0.06] text-sm font-semibold text-white/80">
+                <Compass className="h-4 w-4" /> Take the tour
+              </button>
+            )}
             {sheet === "menu" && (
               <button type="button" onClick={() => signOut({ redirectTo: "/login" })} className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white/[0.04] text-sm font-semibold text-red-400">
                 <LogOut className="h-4 w-4" /> Sign out

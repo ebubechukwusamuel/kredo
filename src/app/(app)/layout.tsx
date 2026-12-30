@@ -13,6 +13,7 @@ import { daysLeft, leftLabel } from "@/lib/countdown"
 import { Announcements } from "@/components/announcements"
 import { isAdminEmail } from "@/lib/admin"
 import { shouldAskRating } from "@/lib/rating"
+import { Tour } from "@/components/tour"
 import { RatingCard } from "@/components/rating-card"
 
 export const viewport = appViewport
@@ -28,7 +29,7 @@ export default async function AppLayout({
     redirect("/login")
   }
 
-  const account = await prisma.user.findUnique({ where: { id: session.user.id }, select: { workType: true } })
+  const account = await prisma.user.findUnique({ where: { id: session.user.id }, select: { workType: true, tourSeenAt: true } })
   if (account && !account.workType) {
     redirect("/onboarding")
   }
@@ -50,7 +51,8 @@ export default async function AppLayout({
     select: { id: true, title: true, body: true },
   })
   // The admin does not rate their own app
-  const askRating = !isAdminEmail(session.user.email) && (await shouldAskRating(session.user.id))
+  const newHere = !account?.tourSeenAt
+  const askRating = !newHere && !isAdminEmail(session.user.email) && (await shouldAskRating(session.user.id))
 
   const reminders = running.map((p) => {
     const left = daysLeft(p.deadline!)
@@ -76,6 +78,7 @@ export default async function AppLayout({
           </main>
         </div>
         <BottomBar pendingRequests={pendingRequests} pendingPayments={pendingPayments} />
+        <Tour autoStart={newHere} name={session.user.name?.split(" ")[0] ?? ""} />
         <DeadlineToasts reminders={reminders} />
         {askRating ? <RatingCard /> : <InstallPrompt />}
       </div>

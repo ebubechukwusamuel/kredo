@@ -37,6 +37,7 @@ model User {
   lastSeenAt      DateTime?
   suspendedAt     DateTime?
   ratingAskedAt   DateTime?
+  tourSeenAt      DateTime?
   rating          Rating?
   feedback        Feedback[]
   messages        Message[]
