@@ -1,3 +1,4 @@
+import type { Metadata } from "next"
 import { KredoMark, KredoWordmark } from "@/components/kredo-logo"
 import { notFound, redirect } from "next/navigation"
 import { prisma } from "@/lib/db"
@@ -10,6 +11,17 @@ const STEPS = [
   ["Get a reply by email", "With any questions about your project."],
   ["Receive your proposal", "Scope and price, before any work starts."],
 ]
+
+// A freelancer's own link previews with their business name
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await props.params
+  const user = await prisma.user.findUnique({ where: { slug }, select: { name: true, brandName: true, suspendedAt: true } })
+  if (!user || user.suspendedAt) return {}
+  const title = `Start a project with ${user.brandName || user.name || "us"}`
+  const description = "Tell us about your project. It takes about two minutes."
+  const images = [{ url: "/og-project.jpg", width: 1200, height: 630, alt: "Tell us about your project" }]
+  return { title, description, openGraph: { title, description, images, type: "website" }, twitter: { card: "summary_large_image", title, description, images } }
+}
 
 export default async function PublicPage(props: { params: Promise<{ slug: string }> }) {
   const { slug } = await props.params

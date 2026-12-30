@@ -1,9 +1,17 @@
+import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { prisma } from "@/lib/db"
 import { confirmedTotal } from "@/lib/payments"
 import { paymentTerm, planOf, schedule } from "@/lib/plan"
 import { defaultTerms } from "@/lib/invoice-templates"
 import { ClientPaymentPage } from "@/components/forms/client-payment-page"
+
+const share = (title: string) => {
+  const description = "Open it to see the details."
+  const images = [{ url: "/og-doc.jpg", width: 1200, height: 630, alt: "Your document is ready" }]
+  return { title, description, robots: { index: false, follow: false }, openGraph: { title, description, images }, twitter: { card: "summary_large_image" as const, title, description, images } }
+}
+export const metadata: Metadata = share("Your invoice")
 
 export default async function InvoicePaymentPage(
   props: { params: Promise<{ slug: string; id: string }> },

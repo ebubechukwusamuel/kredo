@@ -5,7 +5,12 @@ import { proposalData } from "@/lib/proposal-document"
 import { InvoiceDocument } from "@/components/invoice/invoice-document"
 import { PrintPdfButton } from "@/components/print-pdf-button"
 
-export const metadata: Metadata = { title: "Proposal", robots: { index: false, follow: false } }
+const share = (title: string) => {
+  const description = "Open it to see the details."
+  const images = [{ url: "/og-doc.jpg", width: 1200, height: 630, alt: "Your document is ready" }]
+  return { title, description, robots: { index: false, follow: false }, openGraph: { title, description, images }, twitter: { card: "summary_large_image" as const, title, description, images } }
+}
+export const metadata: Metadata = share("Your proposal")
 
 export default async function ClientProposalPage(props: { params: Promise<{ slug: string; id: string }> }) {
   // The proposal id is unguessable, so the link keeps working if the link name changes.
