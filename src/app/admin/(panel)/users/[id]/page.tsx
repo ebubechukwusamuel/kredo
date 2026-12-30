@@ -5,7 +5,8 @@ import { isAdminEmail, requireAdmin } from "@/lib/admin"
 import { formatMoney } from "@/lib/money"
 import { moneyTotals, recentActivity } from "@/lib/admin-data"
 import { deleteUser, sendMessage, setSuspended } from "@/app/actions/admin"
-import { Amounts, Feed, Stat, Title, when } from "@/components/admin/parts"
+import { Amounts, Avatar, Badge, Feed, Stat, when } from "@/components/admin/parts"
+import { ArrowLeft, Users, Receipt, FileText, Briefcase, Inbox, ChevronDown } from "lucide-react"
 
 export default async function AdminUser(props: { params: Promise<{ id: string }>; searchParams: Promise<{ wrong?: string }> }) {
   await requireAdmin()
@@ -28,16 +29,23 @@ export default async function AdminUser(props: { params: Promise<{ id: string }>
   const self = isAdminEmail(user.email)
   const link = `/${user.slug || "freelancer"}`
 
-  const group = (title: string, count: number, children: React.ReactNode) => (
-    <details className="ad-card">
-      <summary>{title} <b>{count}</b></summary>
-      {count ? <ul className="ad-list">{children}</ul> : <p className="ad-empty">None yet.</p>}
+  const group = (title: string, count: number, Icon: typeof Users, children: React.ReactNode) => (
+    <details className="ad-card ad-fold">
+      <summary><span className="ad-icon" data-tone="signup"><Icon className="h-4 w-4" /></span>{title}<b>{count}</b><ChevronDown className="h-4 w-4" /></summary>
+      {count ? <ul className="ad-rows ad-top">{children}</ul> : <p className="ad-note">None yet.</p>}
     </details>
   )
 
   return (
     <>
-      <Title title={user.name || user.email} sub={user.email}>{user.suspendedAt && <em data-type="error">suspended</em>}</Title>
+      <Link href="/admin/users" className="ad-pill ad-backlink"><ArrowLeft className="h-3.5 w-3.5" />All users</Link>
+      <section className="ad-card ad-person">
+        <Avatar name={user.name || user.email} />
+        <div>
+          <h1>{user.name || user.email} {user.suspendedAt && <Badge tone="rejected">suspended</Badge>}</h1>
+          <p>{user.email}</p>
+        </div>
+      </section>
       <div className="ad-stats">
         <Stat label="Joined" value={<small>{when(user.createdAt)}</small>} />
         <Stat label="Last seen" value={<small>{when(user.lastSeenAt)}</small>} />
@@ -46,7 +54,7 @@ export default async function AdminUser(props: { params: Promise<{ id: string }>
       </div>
 
       <section className="ad-card">
-        <h2>Profile</h2>
+        <header><h2>Profile</h2></header>
         <dl className="ad-facts">
           {[["Business", user.brandName], ["Phone", user.phone], ["Address", user.address], ["Currency", user.currency], ["Kind of work", user.workType], ["Bank", [user.bankName, user.bankAccountName, user.bankAccountNumber].filter(Boolean).join(", ")]].map(([k, v]) => (
             <div key={k}><dt>{k}</dt><dd>{v || "Not given"}</dd></div>
@@ -55,10 +63,10 @@ export default async function AdminUser(props: { params: Promise<{ id: string }>
         </dl>
       </section>
 
-      {group("Clients", user.clients.length, user.clients.map((c) => (
+      {group("Clients", user.clients.length, Users, user.clients.map((c) => (
         <li key={c.id}><div><strong>{c.name}</strong><span>{[c.company, c.email, c.phone].filter(Boolean).join(" · ")}</span></div></li>
       )))}
-      {group("Invoices", user.invoices.length, user.invoices.map((i) => (
+      {group("Invoices", user.invoices.length, Receipt, user.invoices.map((i) => (
         <li key={i.id}>
           <div>
             <strong><Link href={`${link}/invoice/${i.id}`} target="_blank">{i.number}</Link> · {formatMoney(i.total, i.currency)}</strong>
@@ -71,23 +79,23 @@ export default async function AdminUser(props: { params: Promise<{ id: string }>
               </span>
             ))}
           </div>
-          <em>{i.status.toLowerCase()}</em>
+          <Badge>{i.status.toLowerCase()}</Badge>
         </li>
       )))}
-      {group("Proposals", user.proposals.length, user.proposals.map((p) => (
+      {group("Proposals", user.proposals.length, FileText, user.proposals.map((p) => (
         <li key={p.id}>
           <div>
             <strong>{p.title}{p.amount ? ` · ${formatMoney(p.amount, user.currency)}` : ""}</strong>
             <span>{p.client.name} · {when(p.createdAt)}</span>
             {p.content && <details><summary>Read it</summary><p className="ad-text">{p.content}</p></details>}
           </div>
-          <em>{p.status.toLowerCase()}</em>
+          <Badge>{p.status.toLowerCase()}</Badge>
         </li>
       )))}
-      {group("Projects", user.projects.length, user.projects.map((p) => (
-        <li key={p.id}><div><strong>{p.name}</strong><span>{p.client.name}{p.deadline ? ` · due ${when(p.deadline)}` : ""}</span></div><em>{p.status.toLowerCase()}</em></li>
+      {group("Projects", user.projects.length, Briefcase, user.projects.map((p) => (
+        <li key={p.id}><div><strong>{p.name}</strong><span>{p.client.name}{p.deadline ? ` · due ${when(p.deadline)}` : ""}</span></div><Badge>{p.status.toLowerCase()}</Badge></li>
       )))}
-      {group("Requests from their link", user.projectRequests.length, user.projectRequests.map((r) => (
+      {group("Requests from their link", user.projectRequests.length, Inbox, user.projectRequests.map((r) => (
         <li key={r.id}>
           <div>
             <strong>{r.projectName}</strong>
@@ -98,12 +106,12 @@ export default async function AdminUser(props: { params: Promise<{ id: string }>
         </li>
       )))}
 
-      <section className="ad-card"><h2>Their activity</h2><Feed rows={activity} /></section>
+      <section className="ad-card"><header><h2>Their activity</h2></header><Feed rows={activity} /></section>
 
       {!self && (
         <>
           <section className="ad-card">
-            <h2>Send them a message</h2>
+            <header><h2>Send them a message</h2></header>
             <form action={sendMessage} className="ad-form">
               <input type="hidden" name="userId" value={user.id} />
               <input name="title" required maxLength={80} placeholder="Title" aria-label="Title" />

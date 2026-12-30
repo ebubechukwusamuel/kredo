@@ -1,37 +1,55 @@
-import { requireAdmin } from "@/lib/admin"
 import Link from "next/link"
+import { Users, ChevronRight } from "lucide-react"
+import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
-import { Title, when } from "@/components/admin/parts"
+import { contains } from "@/lib/admin-data"
+import { Avatar, Badge, Empty, Pager, PER_PAGE, Toolbar, pageOf, when } from "@/components/admin/parts"
+import type { Prisma } from "@/generated/prisma/client"
 
-export default async function AdminUsers(props: { searchParams: Promise<{ q?: string }> }) {
+export default async function AdminUsers(props: { searchParams: Promise<{ q?: string; filter?: string; page?: string }> }) {
   await requireAdmin()
-  const q = (await props.searchParams).q?.trim() ?? ""
-  const has = { contains: q, mode: "insensitive" as const }
-  const users = await prisma.user.findMany({
-    where: q ? { OR: [{ name: has }, { email: has }, { brandName: has }] } : {},
-    orderBy: { createdAt: "desc" },
-    take: 200,
-    select: { id: true, name: true, email: true, createdAt: true, lastSeenAt: true, suspendedAt: true, _count: { select: { clients: true, invoices: true, proposals: true } } },
-  })
+  const query = await props.searchParams
+  const q = query.q?.trim() ?? ""
+  const page = pageOf(query.page)
+  const week = new Date(Date.now() - 7 * 86_400_000)
+  const filters: Record<string, Prisma.UserWhereInput> = { new: { createdAt: { gt: week } }, active: { lastSeenAt: { gt: week } }, suspended: { suspendedAt: { not: null } } }
+  const where: Prisma.UserWhereInput = {
+    ...filters[query.filter ?? ""],
+    ...(q ? { OR: [{ name: contains(q) }, { email: contains(q) }, { brandName: contains(q) }] } : {}),
+  }
+  const [count, users] = await Promise.all([
+    prisma.user.count({ where }),
+    prisma.user.findMany({
+      where, orderBy: { createdAt: "desc" }, take: PER_PAGE, skip: (page - 1) * PER_PAGE,
+      select: { id: true, name: true, email: true, brandName: true, createdAt: true, lastSeenAt: true, suspendedAt: true, _count: { select: { clients: true, invoices: true, proposals: true } } },
+    }),
+  ])
   return (
     <>
-      <Title title="Users" sub={`${users.length} shown. Open one to see everything about them.`} />
-      <form className="ad-search"><input name="q" defaultValue={q} type="search" aria-label="Search users" placeholder="Search name, email or business" /><button type="submit">Search</button></form>
+      <Toolbar base="/admin/users" query={query} count={count} placeholder="Search name, email or business" filters={[["", "All"], ["new", "New this week"], ["active", "Active this week"], ["suspended", "Suspended"]]} />
       <section className="ad-card">
-        {!users.length && <p className="ad-empty">No user matches that.</p>}
-        <ul className="ad-list">
+        {!users.length && <Empty icon={Users} title="No user matches" text="Try another word or filter." />}
+        <ul className="ad-rows ad-links">
           {users.map((u) => (
             <li key={u.id}>
               <Link href={`/admin/users/${u.id}`}>
-                <strong>{u.name || u.email}</strong>
-                <span>{u.email}</span>
-                <span>Joined {when(u.createdAt)} · Last seen {when(u.lastSeenAt)}</span>
-                <span>{u._count.clients} clients · {u._count.invoices} invoices · {u._count.proposals} proposals</span>
+                <Avatar name={u.name || u.email} />
+                <div>
+                  <strong>{u.name || u.email} {u.suspendedAt && <Badge tone="rejected">suspended</Badge>}</strong>
+                  <span>{u.email}{u.brandName ? ` · ${u.brandName}` : ""}</span>
+                </div>
+                <div className="ad-nums">
+                  <p><b>{u._count.clients}</b>clients</p>
+                  <p><b>{u._count.invoices}</b>invoices</p>
+                  <p><b>{u._count.proposals}</b>proposals</p>
+                </div>
+                <time>Last seen<br />{when(u.lastSeenAt)}</time>
+                <ChevronRight className="h-4 w-4 shrink-0 opacity-40" />
               </Link>
-              {u.suspendedAt && <em data-type="error">suspended</em>}
             </li>
           ))}
         </ul>
+        <Pager base="/admin/users" query={query} page={page} count={count} />
       </section>
     </>
   )

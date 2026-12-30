@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db"
+import type { Prisma } from "@/generated/prisma/client"
 
-export async function recentActivity(take: number, where: { type?: string; userId?: string } = {}) {
-  const rows = await prisma.activity.findMany({ where, orderBy: { createdAt: "desc" }, take })
+export async function recentActivity(take: number, where: Prisma.ActivityWhereInput = {}, skip = 0) {
+  const rows = await prisma.activity.findMany({ where, orderBy: { createdAt: "desc" }, take, skip })
   const users = await prisma.user.findMany({
     where: { id: { in: rows.flatMap((r) => (r.userId ? [r.userId] : [])) } },
     select: { id: true, name: true, email: true },
@@ -23,3 +24,5 @@ export async function moneyTotals(userId?: string) {
     paid: [...paid].map(([currency, amount]) => ({ currency, amount })),
   }
 }
+
+export const contains = (q: string) => ({ contains: q, mode: "insensitive" as const })

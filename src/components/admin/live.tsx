@@ -10,5 +10,5 @@ export function Live() {
     const timer = setInterval(() => document.visibilityState === "visible" && router.refresh(), 15_000)
     return () => clearInterval(timer)
   }, [router])
-  return <span className="ad-live"><i />Updates every 15 seconds</span>
+  return <span className="ad-live"><i />Live</span>
 }

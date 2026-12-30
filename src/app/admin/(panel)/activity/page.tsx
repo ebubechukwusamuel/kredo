@@ -1,22 +1,30 @@
 import { requireAdmin } from "@/lib/admin"
-import Link from "next/link"
-import { recentActivity } from "@/lib/admin-data"
-import { Feed, Title } from "@/components/admin/parts"
+import { prisma } from "@/lib/db"
+import { contains, recentActivity } from "@/lib/admin-data"
+import { Feed, Pager, PER_PAGE, Toolbar, pageOf } from "@/components/admin/parts"
 import { Live } from "@/components/admin/live"
 
-const TYPES = ["all", "signup", "login", "client", "invoice", "payment", "proposal", "request", "project", "feedback", "admin"]
+const TYPES: [string, string][] = [["", "All"], ["signup", "Sign-ups"], ["login", "Sign-ins"], ["client", "Clients"], ["invoice", "Invoices"], ["payment", "Payments"], ["proposal", "Proposals"], ["request", "Requests"], ["project", "Projects"], ["feedback", "Feedback"], ["admin", "Admin"]]
 
-export default async function AdminActivity(props: { searchParams: Promise<{ type?: string }> }) {
+export default async function AdminActivity(props: { searchParams: Promise<{ q?: string; filter?: string; page?: string }> }) {
   await requireAdmin()
-  const type = (await props.searchParams).type ?? "all"
-  const rows = await recentActivity(200, type === "all" ? {} : { type })
+  const query = await props.searchParams
+  const q = query.q?.trim() ?? ""
+  const page = pageOf(query.page)
+  const people = q ? await prisma.user.findMany({ where: { OR: [{ name: contains(q) }, { email: contains(q) }] }, select: { id: true } }) : []
+  const where = {
+    ...(query.filter === "admin" ? { type: { startsWith: "admin" } } : query.filter ? { type: query.filter } : {}),
+    ...(q ? { OR: [{ detail: contains(q) }, { userId: { in: people.map((p) => p.id) } }] } : {}),
+  }
+  const [count, rows] = await Promise.all([prisma.activity.count({ where }), recentActivity(PER_PAGE, where, (page - 1) * PER_PAGE)])
   return (
     <>
-      <Title title="Activity" sub="The latest 200 actions."><Live /></Title>
-      <nav aria-label="Filter" className="ad-chips">
-        {TYPES.map((t) => <Link key={t} href={t === "all" ? "/admin/activity" : `/admin/activity?type=${t}`} aria-current={t === type ? "page" : undefined}>{t}</Link>)}
-      </nav>
-      <section className="ad-card"><Feed rows={rows} /></section>
+      <Toolbar base="/admin/activity" query={query} count={count} placeholder="Search an action, person or invoice number" filters={TYPES} />
+      <section className="ad-card">
+        <header><h2>Timeline</h2><Live /></header>
+        <Feed rows={rows} />
+        <Pager base="/admin/activity" query={query} page={page} count={count} />
+      </section>
     </>
   )
 }
