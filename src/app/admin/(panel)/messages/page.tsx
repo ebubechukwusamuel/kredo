@@ -1,6 +1,7 @@
 import { Send, Trash2, Eye } from "lucide-react"
 import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
+import { notAdmin } from "@/lib/admin-email"
 import { contains } from "@/lib/admin-data"
 import { deleteMessage, sendMessage } from "@/app/actions/admin"
 import { Badge, Empty, Pager, PER_PAGE, Toolbar, pageOf, when } from "@/components/admin/parts"
@@ -18,7 +19,7 @@ export default async function AdminMessages(props: { searchParams: Promise<{ q?:
   const [count, messages, users] = await Promise.all([
     prisma.message.count({ where }),
     prisma.message.findMany({ where, orderBy: { createdAt: "desc" }, take: PER_PAGE, skip: (page - 1) * PER_PAGE, include: { user: { select: { email: true } }, _count: { select: { reads: true } } } }),
-    prisma.user.findMany({ orderBy: { email: "asc" }, select: { id: true, email: true } }),
+    prisma.user.findMany({ where: notAdmin(), orderBy: { email: "asc" }, select: { id: true, email: true } }),
   ])
   return (
     <div className="ad-split">

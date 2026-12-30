@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { hash } from "bcryptjs"
 import { prisma } from "@/lib/db"
 import { signIn } from "@/lib/auth"
+import { isAdminEmail } from "@/lib/admin-email"
 import { findByEmail } from "@/lib/find-user"
 
 export async function POST(req: Request) {
@@ -25,7 +26,8 @@ export async function POST(req: Request) {
     }
 
     const existing = await findByEmail(email)
-    if (existing) {
+    // The admin address can never be taken by signing up
+    if (existing || isAdminEmail(email)) {
       return NextResponse.json(
         { error: "An account with this email already exists" },
         { status: 409 },

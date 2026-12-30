@@ -24,7 +24,8 @@ export default async function AdminUser(props: { params: Promise<{ id: string }>
       projectRequests: { orderBy: { createdAt: "desc" }, include: { files: { select: { id: true, name: true } } } },
     },
   })
-  if (!user) notFound()
+  // The admin account is not a user
+  if (!user || isAdminEmail(user.email)) notFound()
   const [money, activity] = await Promise.all([moneyTotals(id), recentActivity(40, { userId: id })])
   const self = isAdminEmail(user.email)
   const link = `/${user.slug || "freelancer"}`

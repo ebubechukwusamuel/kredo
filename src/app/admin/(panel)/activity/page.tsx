@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
-import { contains, recentActivity } from "@/lib/admin-data"
+import { contains, recentActivity, userActivity } from "@/lib/admin-data"
 import { Feed, Pager, PER_PAGE, Toolbar, pageOf } from "@/components/admin/parts"
 import { Live } from "@/components/admin/live"
 
@@ -16,7 +16,7 @@ export default async function AdminActivity(props: { searchParams: Promise<{ q?:
     ...(query.filter === "admin" ? { type: { startsWith: "admin" } } : query.filter ? { type: query.filter } : {}),
     ...(q ? { OR: [{ detail: contains(q) }, { userId: { in: people.map((p) => p.id) } }] } : {}),
   }
-  const [count, rows] = await Promise.all([prisma.activity.count({ where }), recentActivity(PER_PAGE, where, (page - 1) * PER_PAGE)])
+  const [count, rows] = await Promise.all([prisma.activity.count({ where: await userActivity(where) }), recentActivity(PER_PAGE, where, (page - 1) * PER_PAGE)])
   return (
     <>
       <Toolbar base="/admin/activity" query={query} count={count} placeholder="Search an action, person or invoice number" filters={TYPES} />

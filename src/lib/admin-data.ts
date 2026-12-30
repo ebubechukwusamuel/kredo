@@ -1,14 +1,30 @@
 import { prisma } from "@/lib/db"
 import type { Prisma } from "@/generated/prisma/client"
 
+/** The admin's own sign-ins are not user activity. What the admin does to accounts still shows. */
+export async function userActivity(where: Prisma.ActivityWhereInput = {}): Promise<Prisma.ActivityWhereInput> {
+  const admin = await adminId()
+  return admin ? { AND: [where, { NOT: { userId: admin, type: { in: ["signup", "login"] } } }] } : where
+}
+
+async function adminId() {
+  const email = process.env.ADMIN_EMAIL?.trim()
+  if (!email) return null
+  const row = await prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, select: { id: true } })
+  return row?.id ?? null
+}
+
 export async function recentActivity(take: number, where: Prisma.ActivityWhereInput = {}, skip = 0) {
-  const rows = await prisma.activity.findMany({ where, orderBy: { createdAt: "desc" }, take, skip })
+  const admin = await adminId()
+  const rows = await prisma.activity.findMany({ where: await userActivity(where), orderBy: { createdAt: "desc" }, take, skip })
   const users = await prisma.user.findMany({
     where: { id: { in: rows.flatMap((r) => (r.userId ? [r.userId] : [])) } },
     select: { id: true, name: true, email: true },
   })
   const names = new Map(users.map((u) => [u.id, u.name || u.email]))
-  return rows.map((r) => ({ ...r, who: r.userId ? names.get(r.userId) : undefined }))
+  return rows.map((r) =>
+    r.userId && r.userId === admin ? { ...r, userId: null, who: "Admin" } : { ...r, who: r.userId ? names.get(r.userId) : undefined },
+  )
 }
 
 /** Amounts are never added across currencies. */

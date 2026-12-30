@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/db"
 import { requireAdmin, isAdminEmail } from "@/lib/admin"
+import { notAdmin } from "@/lib/admin-email"
 import { sendEmail, clientNoticeEmail, getBaseUrl } from "@/lib/email"
 import { pushToUser } from "@/lib/push"
 
@@ -43,7 +44,7 @@ export async function sendMessage(form: FormData) {
   await prisma.message.create({ data: { userId, title, body } })
 
   const people = await prisma.user.findMany({
-    where: { suspendedAt: null, ...(userId ? { id: userId } : {}) },
+    where: { ...notAdmin(), suspendedAt: null, ...(userId ? { id: userId } : {}) },
     select: { id: true, email: true, name: true, brandColor: true },
   })
   const alsoEmail = form.get("email") === "on"

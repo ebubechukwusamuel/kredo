@@ -120,7 +120,7 @@ export function Feed({ rows }: { rows: Row[] }) {
                   <span className="ad-icon" data-tone={r.type}><Icon className="h-4 w-4" /></span>
                   <div>
                     <strong>{r.detail}</strong>
-                    <span>{r.userId && r.who ? <Link href={`/admin/users/${r.userId}`}>{r.who}</Link> : "Deleted account"}</span>
+                    <span>{r.userId && r.who ? <Link href={`/admin/users/${r.userId}`}>{r.who}</Link> : r.who ?? "Deleted account"}</span>
                   </div>
                   <time>{timeOf(r.createdAt)}</time>
                 </li>

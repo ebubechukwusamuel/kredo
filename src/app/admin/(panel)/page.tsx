@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Users, UserPlus, Activity, Receipt, FileText, Clock, Star, AlertTriangle } from "lucide-react"
 import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
+import { notAdmin } from "@/lib/admin-email"
 import { moneyTotals, recentActivity } from "@/lib/admin-data"
 import { Amounts, Avatar, Empty, Feed, Stat, when } from "@/components/admin/parts"
 import { Live } from "@/components/admin/live"
@@ -12,17 +13,17 @@ export default async function AdminHome() {
   await requireAdmin()
   const since = (days: number) => new Date(Date.now() - days * DAY)
   const [users, fresh, active, invoices, proposals, waiting, errors, money, joined, activity, newest, rating] = await Promise.all([
-    prisma.user.count(),
-    prisma.user.count({ where: { createdAt: { gt: since(7) } } }),
-    prisma.user.count({ where: { lastSeenAt: { gt: since(7) } } }),
+    prisma.user.count({ where: notAdmin() }),
+    prisma.user.count({ where: { ...notAdmin(), createdAt: { gt: since(7) } } }),
+    prisma.user.count({ where: { ...notAdmin(), lastSeenAt: { gt: since(7) } } }),
     prisma.invoice.count(),
     prisma.proposal.count(),
     prisma.payment.count({ where: { status: "PENDING" } }),
     prisma.appError.count({ where: { createdAt: { gt: since(1) } } }),
     moneyTotals(),
-    prisma.user.findMany({ where: { createdAt: { gt: since(14) } }, select: { createdAt: true } }),
+    prisma.user.findMany({ where: { ...notAdmin(), createdAt: { gt: since(14) } }, select: { createdAt: true } }),
     recentActivity(8),
-    prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 5, select: { id: true, name: true, email: true, createdAt: true } }),
+    prisma.user.findMany({ where: notAdmin(), orderBy: { createdAt: "desc" }, take: 5, select: { id: true, name: true, email: true, createdAt: true } }),
     prisma.rating.aggregate({ _avg: { stars: true }, _count: true }),
   ])
 

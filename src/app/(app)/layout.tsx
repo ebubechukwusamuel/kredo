@@ -29,6 +29,9 @@ export default async function AppLayout({
     redirect("/login")
   }
 
+  // The admin is not a user and never sees the user app
+  if (isAdminEmail(session.user.email)) redirect("/admin")
+
   const account = await prisma.user.findUnique({ where: { id: session.user.id }, select: { workType: true, tourSeenAt: true } })
   if (account && !account.workType) {
     redirect("/onboarding")
@@ -50,9 +53,8 @@ export default async function AppLayout({
     take: 3,
     select: { id: true, title: true, body: true },
   })
-  // The admin does not rate their own app
   const newHere = !account?.tourSeenAt
-  const askRating = !newHere && !isAdminEmail(session.user.email) && (await shouldAskRating(session.user.id))
+  const askRating = !newHere && (await shouldAskRating(session.user.id))
 
   const reminders = running.map((p) => {
     const left = daysLeft(p.deadline!)
@@ -68,7 +70,7 @@ export default async function AppLayout({
         </div>
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="no-print">
-            <Header alerts={pendingRequests + pendingPayments} admin={isAdminEmail(session.user.email)} />
+            <Header alerts={pendingRequests + pendingPayments} />
           </div>
           <main className="flex-1 overflow-auto">
             <div className="animate-fade-in px-4 pb-32 pt-4 sm:px-5 md:pb-8 md:pl-2">

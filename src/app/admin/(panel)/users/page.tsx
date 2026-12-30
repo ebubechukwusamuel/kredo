@@ -2,6 +2,7 @@ import Link from "next/link"
 import { Users, ChevronRight } from "lucide-react"
 import { requireAdmin } from "@/lib/admin"
 import { prisma } from "@/lib/db"
+import { notAdmin } from "@/lib/admin-email"
 import { contains } from "@/lib/admin-data"
 import { Avatar, Badge, Empty, Pager, PER_PAGE, Toolbar, pageOf, when } from "@/components/admin/parts"
 import type { Prisma } from "@/generated/prisma/client"
@@ -14,6 +15,7 @@ export default async function AdminUsers(props: { searchParams: Promise<{ q?: st
   const week = new Date(Date.now() - 7 * 86_400_000)
   const filters: Record<string, Prisma.UserWhereInput> = { new: { createdAt: { gt: week } }, active: { lastSeenAt: { gt: week } }, suspended: { suspendedAt: { not: null } } }
   const where: Prisma.UserWhereInput = {
+    ...notAdmin(),
     ...filters[query.filter ?? ""],
     ...(q ? { OR: [{ name: contains(q) }, { email: contains(q) }, { brandName: contains(q) }] } : {}),
   }

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
-import { LayoutDashboard, Users, Activity, Wallet, Send, MessageSquare, HeartPulse, ArrowLeft, LogOut } from "lucide-react"
+import { LayoutDashboard, Users, Activity, Wallet, Send, MessageSquare, HeartPulse, LogOut, KeyRound } from "lucide-react"
 import { KredoMark } from "@/components/kredo-logo"
 
 export const adminItems = [
@@ -14,6 +14,7 @@ export const adminItems = [
   { href: "/admin/messages", label: "Messages", sub: "Talk to your users", icon: Send },
   { href: "/admin/feedback", label: "Feedback", sub: "Ratings and messages from users", icon: MessageSquare },
   { href: "/admin/health", label: "Health", sub: "What is working and what failed", icon: HeartPulse },
+  { href: "/admin/account", label: "Password", sub: "Change your admin password", icon: KeyRound },
 ]
 
 const isOn = (path: string, to: string) => (to === "/admin" ? path === to : path.startsWith(to))
@@ -34,7 +35,6 @@ export function AdminNav({ feedback }: { feedback: number }) {
         ))}
       </nav>
       <div className="ad-rail-end">
-        <Link href="/dashboard" title="Back to my Kredo" className="rail-item"><ArrowLeft className="h-[19px] w-[19px]" /><span className="ad-label">Back to my Kredo</span></Link>
         <button type="button" title="Sign out" className="rail-item" onClick={() => signOut({ redirectTo: "/admin/login" })}><LogOut className="h-[19px] w-[19px]" /><span className="ad-label">Sign out</span></button>
       </div>
     </div>
